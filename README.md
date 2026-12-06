@@ -21,7 +21,8 @@ This configuration uses **Hyprland's Lua API**, not the older `.conf` format. It
 
 Install these dependencies through your distribution or their upstream projects:
 
-- Hyprland with Lua configuration support, Hyprlock (tested with 0.9.7), Waybar, Kitty, Wofi.
+- Hyprland with Lua configuration support, Hyprlock (tested with 0.9.7), Waybar, Kitty 0.37 or newer for cursor trails, and Wofi.
+- Optional Neovim 0.12 or newer and Git. On first launch, Neovim downloads plugins through lazy.nvim.
 - Fastfetch 2.68 or newer (`sudo dnf install fastfetch` on Fedora). The wrapper uses the packaged `/usr/bin/fastfetch` or an existing local binary at `~/.local/libexec/fastfetch`. Its generated config is `~/.config/fastfetch/config.jsonc`; use `fastfetch -c another-config.jsonc` for manual overrides.
 - Python 3.10+, PyGObject, Pycairo, Pillow; GTK 3/4; `gtk-layer-shell` and **`gtk4-layer-shell`**, including their GObject introspection typelibs.
 - [`swww` and `swww-daemon`](https://github.com/LGFae/swww) for animation. `swaybg` is supported as a fallback without transition effects.
