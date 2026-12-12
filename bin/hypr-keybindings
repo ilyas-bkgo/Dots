@@ -11,7 +11,9 @@ printf '%-24s %s\n' \
   'Super + Space' 'Open the app launcher (drun)' \
   'Super + Shift + Space' 'Switch between US QWERTY and French AZERTY layouts' \
   'Super + W' 'Choose a wallpaper' \
-  'Super + P' 'Toggle pseudo tiling for the focused window' \
+  'Super + Ctrl + T' 'Choose a desktop theme' \
+  'Super + P' 'Toggle centered floating for the focused window' \
+  'Super + Shift + P' 'Toggle pseudo tiling for the focused window' \
   'Super + J' 'Toggle the current split layout' \
   'Super + Shift + C' 'Toggle centered master layout' \
   'Super + F' 'Toggle fullscreen' \

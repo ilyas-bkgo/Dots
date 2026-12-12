@@ -17,7 +17,7 @@ Ten themes: Everforest, Forest Night, Lawson Night, Black Arch, Cyberpunk, JoJo,
 
 ## Requirements
 
-This configuration uses **Hyprland's Lua API**, not the older `.conf` format. It was exported from Fedora 44. It assumes an `eDP-1` monitor, US/French AZERTY layouts, systemd user services, and Fedora portal paths; review `config/hypr/hyprland.lua` on another machine. The Fedora helper below installs the compositor and desktop packages with DNF; other distributions can install the listed requirements with their package manager.
+This configuration uses **Hyprland's Lua API**, not the older `.conf` format. It was exported from Fedora 44. Monitors use their preferred resolution, automatic placement, and automatic scale, so the same rule works on laptops and desktops. The keyboard defaults to US and French AZERTY layouts; adjust those in `config/hypr/hyprland.lua` if needed. The Fedora helper installs the compositor and desktop packages with DNF.
 
 Install these dependencies through your distribution or their upstream projects:
 
@@ -44,13 +44,13 @@ cd Dots
 ./install-fedora.sh --theme underwater
 ```
 
-Choose any bundled theme by passing its name, for example `./install-fedora.sh --theme everforest`. If Hyprland is already installed, the same helper installs the remaining dependencies and applies the config.
+The installer includes ten themes. Underwater, Everforest, and Last Call are ready to select during install or later with **Super+Ctrl+T**. Choose another initial theme by passing its name, for example `./install-fedora.sh --theme everforest`.
 
 To install only the dotfiles on a system that already has the dependencies, use `python3 install.py --theme underwater`; preview paths first with `python3 install.py --dry-run`.
 
 The installer copies files, creates theme links, and renders `@HOME@` placeholders for the destination account. It saves overwritten files under `~/.local/state/dots-backups/<timestamp>-<pid>/`. It does not install packages, start applications, change the current session, or run the application theme updater. On a disposable destination you can test with `python3 install.py --home /tmp/dots-preview`.
 
-Review monitor, keyboard, portal, and app choices before your next Hyprland login. The default configuration starts Waybar and restores the selected theme at login. Keep only one Waybar startup entry.
+The default configuration starts Waybar and restores the selected theme at login. It uses preferred display resolutions and automatic scaling; change the monitor rule only if you want a custom mode or scale. Log out and choose the Hyprland session to use it. Press **Super+K** for the full keybinding guide. Keep only one Waybar startup entry.
 
 The application theme updater writes palettes to supported installed apps (including browser/editor integrations) and may restart Helium to reload its theme. Read `bin/apply-theme-apps.py` before enabling this on a different machine.
 
@@ -60,6 +60,7 @@ The application theme updater writes palettes to supported installed apps (inclu
 | --- | --- |
 | Super+W | Wallpaper picker |
 | Super+Ctrl+T | Theme picker |
+| Super+P / Super+Shift+P | Centered floating / pseudo tiling |
 | Super+L | Lock screen |
 | Super+Return | Kitty |
 | Super+Space | Application launcher |

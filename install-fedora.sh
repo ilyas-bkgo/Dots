@@ -31,6 +31,11 @@ while (($#)); do
     esac
 done
 
+case "$initial_theme" in
+    everforest|forest-night|lawson-night|black-arch|cyberpunk|jojo|jjk|gruvbox|last-call|underwater) ;;
+    *) echo "Unknown theme: $initial_theme" >&2; echo 'Choose: everforest, forest-night, lawson-night, black-arch, cyberpunk, jojo, jjk, gruvbox, last-call, underwater' >&2; exit 2 ;;
+esac
+
 sudo dnf install -y \
     hyprland hyprlock waybar kitty wofi \
     gtk-layer-shell gtk4-layer-shell \
@@ -43,6 +48,6 @@ sudo dnf install -y \
 
 python3 "$(dirname -- "$0")/install.py" --theme "$initial_theme"
 cat <<'MESSAGE'
-Dotfiles installed. Review monitor and keyboard settings in ~/.config/hypr/hyprland.lua,
-then log out and choose the Hyprland session at the login screen.
+Dotfiles installed with preferred resolution and automatic monitor scaling. Adjust keyboard settings
+in ~/.config/hypr/hyprland.lua if needed, then choose Hyprland at the login screen.
 MESSAGE
