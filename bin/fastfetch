@@ -22,7 +22,7 @@ if not custom:
     root=config/'hypr'
     try:
         theme=(root/'theme-current').read_text().strip()
-        if theme not in {'everforest','lawson-night','black-arch','cyberpunk','jojo','jjk','gruvbox'}:raise ValueError('Unknown theme')
+        if theme not in {'everforest','lawson-night','black-arch','cyberpunk','jojo','jjk','forest-night','gruvbox','last-call','underwater'}:raise ValueError('Unknown theme')
         palette=json.loads((root/'themes'/theme/'app-palette.json').read_text())
     except (OSError,ValueError):
         theme='fedora';palette={'accent':'#51a2da','accent2':'#94e2d5','fg':'#eeeeee','muted':'#999999'}

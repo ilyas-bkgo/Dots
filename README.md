@@ -2,7 +2,7 @@
 
 My Hyprland desktop: a thin Waybar, animated wallpaper transitions, transparent coverflow pickers, and a themed lockscreen.
 
-Seven themes: Everforest, Lawson Night, Black Arch, Cyberpunk, JoJo, Yuta, and Gruvbox. Yuta keeps the internal name `jjk`. Bleach is not included.
+Ten themes: Everforest, Forest Night, Lawson Night, Black Arch, Cyberpunk, JoJo, Yuta, Gruvbox, Last Call, and Underwater. Yuta keeps the internal name `jjk`. Bleach is not included.
 
 ## Included
 
@@ -17,7 +17,7 @@ Seven themes: Everforest, Lawson Night, Black Arch, Cyberpunk, JoJo, Yuta, and G
 
 ## Requirements
 
-This configuration uses **Hyprland's Lua API**, not the older `.conf` format. It was exported from Fedora 44. It assumes an `eDP-1` monitor, US/French AZERTY layouts, systemd user services, and Fedora portal paths; review `config/hypr/hyprland.lua` on another machine.
+This configuration uses **Hyprland's Lua API**, not the older `.conf` format. It was exported from Fedora 44. It assumes an `eDP-1` monitor, US/French AZERTY layouts, systemd user services, and Fedora portal paths; review `config/hypr/hyprland.lua` on another machine. The Fedora helper below installs the compositor and desktop packages with DNF; other distributions can install the listed requirements with their package manager.
 
 Install these dependencies through your distribution or their upstream projects:
 
@@ -32,16 +32,21 @@ Install these dependencies through your distribution or their upstream projects:
 - Noto Sans, JetBrainsMono Nerd Font, Font Awesome 6 Free/Brands.
 - Nautilus, GNOME Calendar, and GNOME Control Center are used by the desktop menu; substitute your preferred applications if needed.
 
-No compiled binaries or user-local shared libraries are committed. Install `gtk4-layer-shell` system-wide on a fresh machine. The picker also supports an existing library and typelibs under `~/.local/lib/desktop-layer-shell`.
+No compiled binaries or user-local shared libraries are committed. `install-fedora.sh` installs `gtk4-layer-shell` system-wide on Fedora. The picker also supports an existing library and typelibs under `~/.local/lib/desktop-layer-shell`.
 
-## Install
+## Install on Fedora
+
+From a fresh Fedora install, run these commands as your normal user. The helper uses `sudo` for DNF, then installs the dotfiles and selected theme with backups for existing files.
 
 ```sh
-git clone git@github.com:ilyas-bkgo/Dots.git
+git clone https://github.com/ilyas-bkgo/Dots.git
 cd Dots
-python3 install.py --dry-run
-python3 install.py --theme lawson-night
+./install-fedora.sh --theme underwater
 ```
+
+Choose any bundled theme by passing its name, for example `./install-fedora.sh --theme everforest`. If Hyprland is already installed, the same helper installs the remaining dependencies and applies the config.
+
+To install only the dotfiles on a system that already has the dependencies, use `python3 install.py --theme underwater`; preview paths first with `python3 install.py --dry-run`.
 
 The installer copies files, creates theme links, and renders `@HOME@` placeholders for the destination account. It saves overwritten files under `~/.local/state/dots-backups/<timestamp>-<pid>/`. It does not install packages, start applications, change the current session, or run the application theme updater. On a disposable destination you can test with `python3 install.py --home /tmp/dots-preview`.
 
@@ -61,7 +66,7 @@ The application theme updater writes palettes to supported installed apps (inclu
 | Super+K | Keybinding reference |
 | Print / Shift+Print | Full-screen / area screenshot |
 
-Theme changes apply to Hyprland, Waybar, lockscreen, Kitty, GTK, Wofi, and supported application palettes. The personal Content Studio recording shortcut was omitted because its external project is not bundled.
+Theme changes apply to Hyprland, Waybar, lockscreen, Kitty, GTK, Wofi, and supported application palettes. Personal machine-specific recording and launcher shortcuts are omitted so the config works for a new account.
 
 ## Repository layout
 

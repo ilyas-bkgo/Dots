@@ -72,8 +72,6 @@ hl.config({
     },
 
     decoration = {
-        rounding       = 10,
-        rounding_power = 2,
 
         active_opacity   = 1.0,
         inactive_opacity = 1.0,
@@ -110,7 +108,7 @@ hl.animation({ leaf = "windowsOut",    enabled = true,  speed = 1.49, bezier = "
 hl.animation({ leaf = "fadeIn",        enabled = true,  speed = 1.73, bezier = "almostLinear" })
 hl.animation({ leaf = "fadeOut",       enabled = true,  speed = 1.46, bezier = "almostLinear" })
 hl.animation({ leaf = "fade",          enabled = true,  speed = 3.03, bezier = "quick" })
-hl.animation({ leaf = "workspaces",    enabled = true,  speed = 1.94, bezier = "almostLinear", style = "fade" })
+hl.animation({ leaf = "workspaces",    enabled = true,  speed = 2.4,  bezier = "easeOutQuint", style = "slidefade 12%" })
 
 hl.config({
     dwindle = {
@@ -157,7 +155,7 @@ local mainMod = "SUPER"
 hl.bind(mainMod .. " + SHIFT + SPACE", hl.dsp.exec_cmd("hyprctl switchxkblayout all next"))
 
 -- Core Apps & Menu
-hl.bind("SUPER + CTRL + T", hl.dsp.exec_cmd("@HOME@/.local/bin/theme-selector.sh"))
+hl.bind("SUPER + CTRL + T", hl.dsp.exec_cmd("@HOME@/.local/bin/visual-theme-picker.py themes"))
 hl.bind(mainMod .. " + Q", hl.dsp.window.close())
 hl.bind(mainMod .. " + RETURN", hl.dsp.exec_cmd(terminal))
 hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("exit"))
@@ -165,7 +163,7 @@ hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd(menu))
 hl.bind(mainMod .. " + K", hl.dsp.exec_cmd("@HOME@/.local/bin/hypr-keybindings"))
-hl.bind(mainMod .. " + W", hl.dsp.exec_cmd("@HOME@/.local/bin/everforest-wallpaper --pick"))
+hl.bind(mainMod .. " + W", hl.dsp.exec_cmd("@HOME@/.local/bin/visual-theme-picker.py wallpapers"))
 -- Super+P toggles a comfortably sized, centered floating window. Keep the
 -- dwindle pseudo-tile toggle on Super+Shift+P.
 hl.bind(mainMod .. " + P", function ()
@@ -244,6 +242,13 @@ hl.window_rule({
     opacity = "0.98 0.98",
 })
 
+hl.window_rule({
+    name = "float-fedora-system-update",
+    match = { class = "^fedora-system-update$" },
+    float = true,
+    center = true,
+})
+
 -- Treat application dialogs and authentication popups as centered overlays.
 hl.window_rule({
     name  = "center-modal-dialogs",
@@ -264,4 +269,5 @@ hl.window_rule({
 -- Theme colors and window appearance are selected by switch-theme.sh.
 dofile("@HOME@/.config/hypr/theme-active.lua")
 
--- Optional personal recording shortcut: configure Super+Shift+R locally.
+-- Keep window corners square across all themes.
+hl.config({ decoration = { rounding = 0 } })

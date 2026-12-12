@@ -30,8 +30,8 @@ else
 fi
 
 case "$theme" in
-    everforest|lawson-night|black-arch|cyberpunk|jojo|jjk|gruvbox) ;;
-    *) printf 'Unknown theme: %s (available: everforest, lawson-night, black-arch, cyberpunk, jojo, jjk, gruvbox)\n' "$theme" >&2; exit 2 ;;
+    everforest|lawson-night|black-arch|cyberpunk|jojo|jjk|forest-night|gruvbox|last-call|underwater) ;;
+    *) printf 'Unknown theme: %s (available: everforest, lawson-night, black-arch, cyberpunk, jojo, jjk, forest-night, gruvbox, last-call, underwater)\n' "$theme" >&2; exit 2 ;;
 esac
 
 dir="$theme_root/$theme"
@@ -42,6 +42,8 @@ if [[ -r "$dir/wallpaper.png" ]]; then
     wallpaper="$dir/wallpaper.png"
 elif [[ -r "$dir/wallpaper.jpg" ]]; then
     wallpaper="$dir/wallpaper.jpg"
+elif [[ -r "$dir/wallpaper.webp" ]]; then
+    wallpaper="$dir/wallpaper.webp"
 else
     # A deleted main image must not prevent using the remaining collection.
     wallpaper=""
@@ -62,8 +64,14 @@ fi
 
 mkdir -p "$waybar_dir" "$wofi_dir" "$kitty_dir" "$gtk3_dir" "$gtk4_dir"
 atomic_link "$dir/hyprland.lua" "$config_home/hypr/theme-active.lua"
+atomic_link "$dir/nvim.lua" "$config_home/hypr/theme-active-nvim.lua"
 atomic_link "$dir/hyprlock.conf" "$config_home/hypr/hyprlock.conf"
 atomic_link "$dir/waybar.css" "$waybar_dir/theme-colors.css"
+
+btop_themes="$config_home/btop/themes"
+if [[ -r "$btop_themes/$theme.theme" ]]; then
+    atomic_link "$theme.theme" "$btop_themes/desktop.theme"
+fi
 atomic_link "$dir/wofi.css" "$wofi_dir/style.css"
 atomic_link "$dir/wofi-wallpaper.css" "$wofi_dir/wallpaper.css"
 atomic_link "$dir/wofi.css" "$wofi_dir/theme-colors.css"
@@ -71,18 +79,19 @@ atomic_link "$dir/kitty.conf" "$kitty_dir/theme.conf"
 atomic_link "$dir/gtk.css" "$gtk3_dir/gtk.css"
 atomic_link "$dir/gtk4.css" "$gtk4_dir/gtk.css"
 if command -v python3 >/dev/null 2>&1; then
-    "$HOME/.local/bin/apply-theme-apps.py" "$theme"
+    if ! "$(dirname -- "${BASH_SOURCE[0]}")/apply-theme-apps.py" "$theme"; then
+        printf 'Some application colors could not be applied.\n' >&2
+    fi
 fi
 
-# Wallpaper support is optional; a missing compositor helper must not leave only
-# part of the app theme applied.
+wallpaper_status=0
 if apply_wallpaper "$wallpaper"; then
     printf '%s\n' "$theme" > "$config_home/hypr/theme-current"
     printf '%s\n' "$wallpaper" > "$config_home/hypr/current-wallpaper"
     atomic_link "$wallpaper" "$config_home/hypr/wallpaper-active"
 else
     printf 'Theme files were switched, but the wallpaper was not applied.\n' >&2
-    exit 1
+    wallpaper_status=1
 fi
 
 if command -v gsettings >/dev/null 2>&1; then
@@ -98,25 +107,30 @@ for settings in "$gtk3_dir/settings.ini" "$gtk4_dir/settings.ini"; do
     fi
 done
 
+if [[ "$startup" == false ]] && command -v hyprctl >/dev/null 2>&1 && [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]]; then
+    hyprctl reload || printf 'Hyprland could not reload.\n' >&2
+fi
+
+if command -v waybar >/dev/null 2>&1; then
+    # Exclude defunct processes when deciding whether Waybar needs restarting.
+    if pkill -USR2 -u "$UID" -r D,I,R,S,T,t -x waybar 2>/dev/null; then
+        # Some Waybar builds crash while rebuilding Hyprland IPC modules.
+        # Recover the bar if that reload took its process down.
+        sleep 0.5
+    fi
+    if ! pgrep -u "$UID" -r D,I,R,S,T,t -x waybar >/dev/null 2>&1; then
+        log_dir="${XDG_STATE_HOME:-$HOME/.local/state}/theme-switcher"
+        mkdir -p "$log_dir"
+        setsid waybar -c "$waybar_dir/config.jsonc" -s "$waybar_dir/style.css" >>"$log_dir/waybar.log" 2>&1 </dev/null &
+    fi
+fi
+
 if [[ "$startup" == false ]]; then
-    if command -v hyprctl >/dev/null 2>&1 && [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]]; then
-        hyprctl reload
-    fi
-    if command -v waybar >/dev/null 2>&1; then
-        if pgrep -x waybar >/dev/null 2>&1; then
-            pkill -USR2 -x waybar 2>/dev/null || true
-            # Some Waybar builds crash while rebuilding Hyprland IPC modules.
-            # Recover the bar if that reload took its process down.
-            sleep 0.5
-        fi
-        if ! pgrep -x waybar >/dev/null 2>&1; then
-            log_dir="${XDG_STATE_HOME:-$HOME/.local/state}/theme-switcher"
-            mkdir -p "$log_dir"
-            setsid waybar >>"$log_dir/waybar.log" 2>&1 </dev/null &
-        fi
-    fi
     if pgrep -x kitty >/dev/null 2>&1; then
         pkill -USR1 -x kitty 2>/dev/null || true
     fi
-    printf 'Switched to %s.\n' "$theme"
+    if (( wallpaper_status == 0 )); then
+        printf 'Switched to %s.\n' "$theme"
+    fi
 fi
+exit "$wallpaper_status"

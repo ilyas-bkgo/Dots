@@ -1,0 +1,12 @@
+/* forest-night colors for the existing Waybar layout. */
+@define-color bar_bg #1a2125;
+@define-color surface #222a30;
+@define-color surface2 #3a4a55;
+@define-color text #c9d1d9;
+@define-color muted #a8b3bd;
+@define-color accent #8fbc8f;
+@define-color accent2 #4ecdc4;
+@define-color success #8fbc8f;
+@define-color warning #f39c12;
+@define-color critical #e91e63;
+@define-color border #4a5568;

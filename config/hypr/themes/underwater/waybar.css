@@ -1,0 +1,12 @@
+/* Underwater / Deep Oceanic Next palette for Waybar. */
+@define-color bar_bg #001c1f;
+@define-color surface #002931;
+@define-color surface2 #003640;
+@define-color text #d4e1e8;
+@define-color muted #004852;
+@define-color accent #4fb7ae;
+@define-color accent2 #4de3e3;
+@define-color success #63b784;
+@define-color warning #f3b863;
+@define-color critical #d3464d;
+@define-color border #0093a3;

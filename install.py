@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parent
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--home', type=Path, default=Path.home(), help='destination home (use a temporary directory to test)')
-    parser.add_argument('--theme', default='lawson-night', help='initial theme; jjk is displayed as Yuta')
+    parser.add_argument('--theme', default='underwater', help='initial theme; jjk is displayed as Yuta')
     parser.add_argument('--dry-run', action='store_true', help='show installation paths without writing files')
     args = parser.parse_args()
     defaults = json.loads((ROOT / 'theme-wallpapers.json').read_text())

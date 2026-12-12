@@ -16,7 +16,7 @@ set_wallpaper_link() {
 active_theme() {
     local theme
     theme=$(cat "$config_dir/theme-current" 2>/dev/null || true)
-    case "$theme" in everforest|lawson-night|black-arch|cyberpunk|jojo|jjk|gruvbox) printf '%s\n' "$theme" ;; *) printf '%s\n' everforest ;; esac
+    case "$theme" in everforest|lawson-night|black-arch|cyberpunk|jojo|jjk|forest-night|gruvbox|last-call|underwater) printf '%s\n' "$theme" ;; *) printf '%s\n' everforest ;; esac
 }
 
 active_theme_wallpaper() {

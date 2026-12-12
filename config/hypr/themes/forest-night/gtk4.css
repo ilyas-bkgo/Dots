@@ -1,0 +1,69 @@
+/* GTK 4 / libadwaita palette; keep GTK 3 rules in gtk.css. */
+/* forest-night GTK palette. */
+@define-color window_bg_color #1a2125;
+@define-color view_bg_color #1a2125;
+@define-color theme_base_color #1a2125;
+@define-color window_fg_color #c9d1d9;
+@define-color view_fg_color #c9d1d9;
+@define-color theme_text_color #c9d1d9;
+@define-color accent_color #8fbc8f;
+@define-color accent_bg_color #8fbc8f;
+@define-color accent_fg_color #1a2125;
+@define-color headerbar_bg_color #222a30;
+@define-color headerbar_fg_color #c9d1d9;
+@define-color borders #4a5568;
+@define-color error_color #e91e63;
+@define-color warning_color #f39c12;
+@define-color success_color #8fbc8f;
+
+/* Palette hooks consumed by GTK3/GTK4 dark themes. */
+@define-color theme_bg_color @window_bg_color;
+@define-color theme_base_color @view_bg_color;
+@define-color theme_fg_color @window_fg_color;
+@define-color theme_text_color @view_fg_color;
+@define-color theme_selected_bg_color @accent_bg_color;
+@define-color theme_selected_fg_color @accent_fg_color;
+@define-color theme_unfocused_bg_color @window_bg_color;
+@define-color theme_unfocused_fg_color @window_fg_color;
+@define-color theme_unfocused_base_color @view_bg_color;
+@define-color theme_unfocused_selected_bg_color @accent_bg_color;
+@define-color theme_unfocused_selected_fg_color @accent_fg_color;
+selection { background-color: @accent_bg_color; color: @accent_fg_color; }
+
+:root {
+    --window-bg-color: #1a2125;
+    --window-fg-color: #c9d1d9;
+    --view-bg-color: #1a2125;
+    --view-fg-color: #c9d1d9;
+    --headerbar-bg-color: #222a30;
+    --headerbar-fg-color: #c9d1d9;
+    --headerbar-backdrop-color: #222a30;
+    --headerbar-border-color: #3a4a55;
+    --sidebar-bg-color: #222a30;
+    --sidebar-fg-color: #c9d1d9;
+    --sidebar-backdrop-color: #222a30;
+    --secondary-sidebar-bg-color: #3a4a55;
+    --secondary-sidebar-fg-color: #c9d1d9;
+    --secondary-sidebar-backdrop-color: #3a4a55;
+    --card-bg-color: #3a4a55;
+    --card-fg-color: #c9d1d9;
+    --popover-bg-color: #222a30;
+    --popover-fg-color: #c9d1d9;
+    --dialog-bg-color: #222a30;
+    --dialog-fg-color: #c9d1d9;
+    --accent-bg-color: #8fbc8f;
+    --accent-fg-color: #1a2125;
+    --accent-color: #8fbc8f;
+    --destructive-bg-color: #e91e63;
+    --destructive-fg-color: #1a2125;
+    --destructive-color: #e91e63;
+    --error-bg-color: #e91e63;
+    --error-fg-color: #1a2125;
+    --error-color: #e91e63;
+    --warning-bg-color: #f39c12;
+    --warning-fg-color: #1a2125;
+    --warning-color: #f39c12;
+    --success-bg-color: #8fbc8f;
+    --success-fg-color: #1a2125;
+    --success-color: #8fbc8f;
+}

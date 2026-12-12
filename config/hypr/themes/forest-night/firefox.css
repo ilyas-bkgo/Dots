@@ -1,0 +1,17 @@
+/* forest-night: Firefox browser chrome. */
+:root {
+  --toolbar-bgcolor: #1a2125 !important;
+  --toolbar-color: #c9d1d9 !important;
+  --lwt-accent-color: #1a2125 !important;
+  --lwt-text-color: #c9d1d9 !important;
+  --lwt-selected-tab-background-color: #222a30 !important;
+  --lwt-tab-text: #a8b3bd !important;
+  --lwt-brighttext: #c9d1d9 !important;
+  --focus-outline-color: #8fbc8f !important;
+}
+#navigator-toolbox, #TabsToolbar, #nav-bar, #PersonalToolbar,
+#sidebar-box, #sidebar-header { background-color: #1a2125 !important; color: #c9d1d9 !important; }
+#urlbar-background, .searchbar-textbox { background-color: #222a30 !important; color: #c9d1d9 !important; border-color: #8fbc8f !important; }
+.tabbrowser-tab[selected] .tab-background { background-color: #222a30 !important; }
+.tabbrowser-tab[selected] .tab-label { color: #c9d1d9 !important; }
+.tabbrowser-tab:not([selected]) .tab-label { color: #a8b3bd !important; }

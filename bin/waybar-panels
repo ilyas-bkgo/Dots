@@ -15,7 +15,7 @@ def theme_css():
     try:
         with open(os.path.join(root, 'theme-current'), encoding='utf-8') as f:
             theme = f.read().strip()
-        if theme not in ('everforest', 'lawson-night', 'black-arch', 'cyberpunk', 'jojo', 'jjk', 'gruvbox'):
+        if theme not in ('everforest', 'lawson-night', 'black-arch', 'cyberpunk', 'jojo', 'jjk', 'forest-night', 'gruvbox', 'last-call', 'underwater'):
             raise ValueError('unknown theme')
         with open(os.path.join(root, 'themes', theme, 'app-palette.json'), encoding='utf-8') as f:
             p = json.load(f)

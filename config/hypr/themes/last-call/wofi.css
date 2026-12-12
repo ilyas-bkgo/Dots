@@ -1,0 +1,9 @@
+/* Fully opaque cyberpunk palette. Kept self-contained for Wofi's GTK CSS loader. */
+* { font-family: "Noto Sans", sans-serif; font-size: 14px; color: #94b3b5; }
+window { margin: 0; padding: 10px; border: 2px solid #2c5158; border-radius: 8px; background-image: none; background-color: #0b1d20; }
+#outer-box, #inner-box, #scroll { margin: 4px; padding: 5px; background-image: none; background-color: #0b1d20; }
+#input { margin: 5px; padding: 9px; border: 1px solid #2c5158; border-radius: 5px; color: #94b3b5; background-image: none; background-color: #1e4147; }
+#entry { padding: 7px; border-radius: 5px; background-image: none; background-color: #0b1d20; }
+#text { color: #94b3b5; text-shadow: none; }
+#entry:selected { background-image: none; background-color: #00c6c2; }
+#entry:selected #text { color: #0b1d20; }

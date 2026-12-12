@@ -14,11 +14,11 @@ from pathlib import Path
 # Layer shell must load before GTK/Wayland initializes.
 from ctypes import CDLL
 layer_lib = Path.home() / ".local/lib/desktop-layer-shell"
-if layer_lib.is_dir() and str(layer_lib) not in os.environ.get("LD_LIBRARY_PATH", "").split(":"):
+if str(layer_lib) not in os.environ.get("LD_LIBRARY_PATH", "").split(":"):
     os.environ["LD_LIBRARY_PATH"] = str(layer_lib) + ":" + os.environ.get("LD_LIBRARY_PATH", "")
     os.environ["GI_TYPELIB_PATH"] = str(layer_lib / "girepository-1.0") + ":" + os.environ.get("GI_TYPELIB_PATH", "")
     os.execv(sys.executable, [sys.executable, *sys.argv])
-CDLL(str(layer_lib / "libgtk4-layer-shell.so.0") if layer_lib.is_dir() else "libgtk4-layer-shell.so.0")
+CDLL(str(layer_lib / "libgtk4-layer-shell.so.0"))
 import gi
 
 gi.require_version("Gtk", "4.0")
@@ -32,7 +32,7 @@ CONFIG = Path(os.environ.get("XDG_CONFIG_HOME", HOME / ".config"))
 CACHE = Path(os.environ.get("XDG_CACHE_HOME", HOME / ".cache")) / "visual-theme-picker"
 THEME_ROOT = CONFIG / "hypr" / "themes"
 WALLPAPER_ROOT = HOME / ".local" / "share" / "wallpapers"
-THEMES = ("everforest", "lawson-night", "black-arch", "cyberpunk", "jojo", "jjk", "gruvbox")
+THEMES = ("everforest", "lawson-night", "black-arch", "cyberpunk", "jojo", "jjk", "forest-night", "gruvbox", "last-call", "underwater")
 PALETTES = {
     "gruvbox": ("#282828", "#d79921", "#ebdbb2"),
     "everforest": ("#323d43", "#a7c080", "#d8caac"),
@@ -40,7 +40,9 @@ PALETTES = {
     "black-arch": ("#000000", "#989898", "#ffffff"),
     "cyberpunk": ("#10131b", "#ff3b81", "#00e5ff"),
     "jojo": ("#17151b", "#d0a753", "#8196c2"),
-    "jjk": ("#11121d", "#b58cff", "#78dce8"),
+    "forest-night": ("#1a2125", "#8fbc8f", "#c9d1d9"),
+    "last-call": ("#0b1d20", "#00c6c2", "#94b3b5"),
+    "underwater": ("#001c1f", "#4fb7ae", "#d4e1e8"),
 }
 EXTENSIONS = {".png", ".jpg", ".jpeg", ".webp", ".avif"}
 
@@ -79,8 +81,10 @@ def thumb_for(path: Path) -> Path:
 
 def theme_preview(theme: str) -> Path | None:
     folder = THEME_ROOT / theme
-    candidates = [folder / "wallpaper.jpg", folder / "wallpaper.png", folder / "wallpaper.webp"]
-    candidates += sorted(p for p in folder.glob("preview*") if p.suffix.lower() in EXTENSIONS)
+    candidates = sorted(p for p in folder.glob("preview*") if p.suffix.lower() in EXTENSIONS)
+    candidates += [folder / "wallpaper.jpg", folder / "wallpaper.png", folder / "wallpaper.webp"]
+    backgrounds = folder / "backgrounds"
+    candidates += sorted(p for p in backgrounds.glob("*") if p.suffix.lower() in EXTENSIONS)
     candidates += sorted(p for p in (WALLPAPER_ROOT / theme).iterdir() if p.suffix.lower() in EXTENSIONS) if (WALLPAPER_ROOT / theme).is_dir() else []
     return next((p for p in candidates if p.is_file()), None)
 
@@ -103,13 +107,15 @@ class Carousel(Gtk.Application):
             for theme in THEMES:
                 preview = theme_preview(theme)
                 if preview:
-                    self.items.append((theme, preview, "Yuta" if theme == "jjk" else theme))
+                    self.items.append((theme, preview, "Yuta" if theme == "jjk" else "Forest Night" if theme == "forest-night" else "Last Call" if theme == "last-call" else "Underwater" if theme == "underwater" else theme))
             try:
                 self.index = next(i for i, item in enumerate(self.items) if item[0] == self.theme)
             except StopIteration:
                 self.index = 0
         else:
-            folder = WALLPAPER_ROOT / self.theme
+            folder = THEME_ROOT / self.theme / "backgrounds"
+            if not folder.is_dir():
+                folder = WALLPAPER_ROOT / self.theme
             active = None
             for link in (CONFIG / "hypr" / "wallpaper-active", CONFIG / "hypr" / "current-wallpaper"):
                 try:
@@ -122,7 +128,7 @@ class Carousel(Gtk.Application):
             if folder.is_dir():
                 for path in sorted(folder.iterdir(), key=lambda p: p.name.lower()):
                     if path.is_file() and path.suffix.lower() in EXTENSIONS:
-                        label = path.stem.replace("_", " ").replace("-", " ")
+                        label = path.stem
                         self.items.append((str(path), path, label))
             self.index = next((i for i, item in enumerate(self.items) if active and item[1].resolve() == active), 0)
 
@@ -275,7 +281,7 @@ class Carousel(Gtk.Application):
     def apply(self):
         name, path, _label = self.items[self.index]
         if self.mode == "themes":
-            command = [str(HOME / ".local/bin/switch-theme.sh"), name]
+            command = [str(Path(__file__).with_name("switch-theme.sh")), name]
         else:
             command = [str(HOME / ".local/bin/everforest-wallpaper"), "--apply", str(path)]
         self.dismiss(command)

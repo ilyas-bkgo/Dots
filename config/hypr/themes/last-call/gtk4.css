@@ -1,0 +1,20 @@
+@define-color window_bg_color #0b1d20;
+@define-color view_bg_color #0b1d20;
+@define-color theme_base_color #0b1d20;
+@define-color window_fg_color #94b3b5;
+@define-color view_fg_color #94b3b5;
+@define-color theme_text_color #94b3b5;
+@define-color accent_color #00c6c2;
+@define-color accent_bg_color #00c6c2;
+@define-color accent_fg_color #0b1d20;
+@define-color headerbar_bg_color #1e4147;
+@define-color headerbar_fg_color #94b3b5;
+@define-color borders #2c5158;
+@define-color error_color #ed634c;
+@define-color warning_color #b79a54;
+@define-color success_color #58ad73;
+@define-color theme_bg_color @window_bg_color;
+@define-color theme_fg_color @window_fg_color;
+@define-color theme_selected_bg_color @accent_bg_color;
+@define-color theme_selected_fg_color @accent_fg_color;
+selection { background-color: @accent_bg_color; color: @accent_fg_color; }

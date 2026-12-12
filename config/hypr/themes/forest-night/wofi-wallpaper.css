@@ -1,0 +1,11 @@
+/* Fully opaque forest-night palette. Kept self-contained for Wofi's GTK CSS loader. */
+* { font-family: "Noto Sans", sans-serif; font-size: 14px; color: #c9d1d9; }
+window { margin: 0; padding: 10px; border: 2px solid #8fbc8f; border-radius: 8px; background-image: none; background-color: #14191c; }
+#outer-box, #inner-box, #scroll { margin: 4px; padding: 5px; background-image: none; background-color: #14191c; }
+#input { margin: 5px; padding: 9px; border: 1px solid #8fbc8f; border-radius: 5px; color: #c9d1d9; background-image: none; background-color: #222a30; }
+#entry { padding: 7px; border-radius: 5px; background-image: none; background-color: #14191c; }
+#text { color: #c9d1d9; text-shadow: none; }
+#entry:selected { background-image: none; background-color: #8fbc8f; }
+#entry:selected #text { color: #14191c; }
+
+#img { margin: 3px 14px 3px 3px; }

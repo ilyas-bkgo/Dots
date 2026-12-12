@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [[ $(id -u) -eq 0 ]]; then
+    echo 'Run this as your normal user; it will use sudo for dnf.' >&2
+    exit 2
+fi
+if [[ ! -r /etc/fedora-release ]]; then
+    echo 'This helper installs Fedora RPM packages and only supports Fedora.' >&2
+    exit 2
+fi
+if ! command -v dnf >/dev/null 2>&1; then
+    echo 'dnf was not found.' >&2
+    exit 2
+fi
+
+initial_theme=underwater
+while (($#)); do
+    case "$1" in
+        --theme)
+            (($# >= 2)) || { echo 'Usage: install-fedora.sh [--theme NAME]' >&2; exit 2; }
+            initial_theme=$2
+            shift 2
+            ;;
+        -h|--help)
+            echo 'Usage: install-fedora.sh [--theme NAME]'
+            echo 'Installs Fedora desktop dependencies, then installs these dotfiles for the current user.'
+            exit 0
+            ;;
+        *) echo "Unknown argument: $1" >&2; exit 2 ;;
+    esac
+done
+
+sudo dnf install -y \
+    hyprland hyprlock waybar kitty wofi \
+    gtk-layer-shell gtk4-layer-shell \
+    python3 python3-gobject python3-cairo python3-pillow \
+    swaybg grim slurp wl-clipboard \
+    NetworkManager bluez pipewire-utils playerctl brightnessctl pulseaudio-utils libnotify \
+    xdg-desktop-portal xdg-desktop-portal-hyprland xdg-desktop-portal-gtk \
+    fastfetch nautilus gnome-calendar gnome-control-center \
+    jetbrains-mono-fonts google-noto-sans-fonts fontawesome-fonts-all
+
+python3 "$(dirname -- "$0")/install.py" --theme "$initial_theme"
+cat <<'MESSAGE'
+Dotfiles installed. Review monitor and keyboard settings in ~/.config/hypr/hyprland.lua,
+then log out and choose the Hyprland session at the login screen.
+MESSAGE

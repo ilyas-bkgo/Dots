@@ -20,7 +20,7 @@ if len(sys.argv) not in (2, 3) or (len(sys.argv) == 3 and sys.argv[2] != "--inte
     raise SystemExit("Usage: apply-theme-apps.py <theme-name> [--intellij-only]")
 name = sys.argv[1]
 intellij_only = len(sys.argv) == 3
-if name not in {"everforest", "lawson-night", "black-arch", "cyberpunk", "jojo", "jjk", "gruvbox"}:
+if name not in {"everforest", "lawson-night", "black-arch", "cyberpunk", "jojo", "jjk", "forest-night", "gruvbox", "last-call", "underwater"}:
     raise SystemExit(f"Unknown theme: {name}")
 theme = THEME_ROOT / name
 palette = json.loads((theme / "app-palette.json").read_text())
@@ -210,7 +210,9 @@ def make_intellij_scheme(theme_name: str) -> str:
         "black-arch": "Black Arch Desktop",
         "cyberpunk": "Cyberpunk Desktop",
         "jojo": "JoJo Part 7 Desktop",
-        "jjk": "Jujutsu Kaisen Desktop",
+        "forest-night": "Forest Night Desktop",
+        "last-call": "Last Call Desktop",
+        "underwater": "Underwater Desktop",
     }
     scheme = ET.Element("scheme", {
         "name": scheme_names[name], "version": "142", "parent_scheme": "Islands Dark"
@@ -243,7 +245,9 @@ def update_intellij() -> None:
         "black-arch": ("Black Arch Desktop", "dev.hxh.deskthemepalettes.blackarch"),
         "cyberpunk": ("Cyberpunk Desktop", "dev.hxh.deskthemepalettes.cyberpunk"),
         "jojo": ("JoJo Part 7 Desktop", "dev.hxh.deskthemepalettes.jojo"),
-        "jjk": ("Jujutsu Kaisen Desktop", "dev.hxh.deskthemepalettes.jjk"),
+        "forest-night": ("Forest Night Desktop", "dev.hxh.deskthemepalettes.forestnight"),
+        "last-call": ("Last Call Desktop", "dev.hxh.deskthemepalettes.lastcall"),
+        "underwater": ("Underwater Desktop", "dev.hxh.deskthemepalettes.underwater"),
     }
     plugin_xml = ET.Element("idea-plugin")
     ET.SubElement(plugin_xml, "id").text = "dev.hxh.deskthemepalettes"
@@ -398,8 +402,8 @@ def update_intellij() -> None:
                 print(f"Could not update IntelliJ's global Project tool-window layout in {layouts_path}", file=sys.stderr)
 
 
-update_intellij()
 if intellij_only:
+    update_intellij()
     raise SystemExit(0)
 
 
@@ -466,6 +470,22 @@ def write_json(path: Path, value: dict) -> None:
     os.replace(tmp, path)
 
 
+def update_zed() -> None:
+    settings_path = CONFIG / "zed/settings.json"
+    if not settings_path.exists():
+        return
+    settings = read_json(settings_path)
+    selection = settings.get("theme", {})
+    selected = selection if isinstance(selection, str) else selection.get("dark", "One Dark")
+    overrides = settings.setdefault("theme_overrides", {})
+    palette = json.loads((theme / "zed.json").read_text())
+    if overrides.get(selected) != palette:
+        overrides[selected] = palette
+        write_json(settings_path, settings)
+
+
+update_zed()
+update_intellij()
 update_helium()
 
 
@@ -485,7 +505,9 @@ def update_spotify() -> None:
         "black-arch": "BlackArch",
         "cyberpunk": "Cyberpunk",
         "jojo": "JoJoPart7",
-        "jjk": "JujutsuKaisen",
+        "forest-night": "ForestNight",
+        "last-call": "LastCall",
+        "underwater": "Underwater",
     }
     scheme = scheme_names[name]
     color = lambda key: palette[key].lstrip("#")
@@ -557,15 +579,6 @@ if code_settings.exists():
     for key, value in overrides["editor.tokenColorCustomizations"].items():
         current_tokens[key] = value
     write_json(code_settings, settings)
-
-# Zed: use its native theme_overrides, retaining the selected theme and all other settings.
-zed_settings_path = CONFIG / "zed/settings.json"
-if zed_settings_path.exists():
-    zed_settings = read_json(zed_settings_path)
-    selected = zed_settings.get("theme", {}).get("dark") if isinstance(zed_settings.get("theme"), dict) else None
-    if selected:
-        zed_settings.setdefault("theme_overrides", {})[selected] = json.loads((theme / "zed.json").read_text())
-        write_json(zed_settings_path, zed_settings)
 
 # Firefox: apply browser-chrome CSS to the selected profile; web pages are untouched.
 firefox_root = CONFIG / "mozilla/firefox"
@@ -643,3 +656,30 @@ atomic_link(theme / "nvim.lua", CONFIG / "hypr/theme-active-nvim.lua")
 
 # Spotify keeps its existing Spicetify theme and layout; only the selected colors change.
 update_spotify()
+
+
+# Super Productivity watches its user stylesheet and reapplies it on changes.
+super_styles = HOME / ".var/app/com.super_productivity.SuperProductivity/config/superProductivity/styles.css"
+if super_styles.parent.is_dir():
+    marker = "/* Managed by the Hyprland theme switcher. */"
+    if not super_styles.exists() or super_styles.read_text().startswith(marker):
+        css = f"""{marker}
+body.isDarkTheme {{
+    --surface-0: {palette["bg"]};
+    --surface-1: {palette["bg"]};
+    --surface-2: {palette["surface"]};
+    --surface-3: {palette["surface2"]};
+    --surface-4: {palette["surface2"]};
+    --ink-strong: {palette["fg"]};
+    --ink: {palette["fg"]};
+    --ink-muted: {palette["muted"]};
+    --brand: {palette["accent"]};
+    --palette-primary-400: {palette["accent"]};
+    --palette-primary-500: {palette["accent"]};
+    --separator: {palette["surface2"]};
+    --divider: {palette["surface2"]};
+}}
+"""
+        temporary_styles = super_styles.with_name(f"styles.css.tmp.{os.getpid()}")
+        temporary_styles.write_text(css)
+        os.replace(temporary_styles, super_styles)
