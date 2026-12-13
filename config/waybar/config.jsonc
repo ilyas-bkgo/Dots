@@ -6,13 +6,16 @@
     "spacing": 5,
     "modules-left": [
         "custom/fedora",
+        "custom/terminal-count",
         "clock",
-	    "hyprland/window"
+        "wlr/taskbar",
+        "hyprland/window"
     ],
     "modules-center": [
         "hyprland/workspaces"
     ],
     "modules-right": [
+        "custom/obs",
         "group/system",
         "idle_inhibitor",
         "network",
@@ -174,5 +177,29 @@
     "tray": {
         "icon-size": 16,
         "spacing": 8
+    },
+    "wlr/taskbar": {
+        "format": "{icon}",
+        "icon-size": 16,
+        "tooltip-format": "{name}: {title}",
+        "on-click": "activate",
+        "on-click-middle": "close",
+        "active-first": true,
+        "ignore-list": [
+            "kitty"
+        ]
+    },
+    "custom/terminal-count": {
+        "exec": "@HOME@/.local/bin/waybar-terminal-count",
+        "return-type": "json",
+        "interval": 2,
+        "tooltip": true,
+        "on-click": "hyprctl dispatch focuswindow class:kitty"
+    },
+    "custom/obs": {
+        "exec": "@HOME@/.local/bin/waybar-obs.py status",
+        "return-type": "json",
+        "interval": 2,
+        "on-click": "@HOME@/.local/bin/waybar-obs.py toggle"
     }
 }

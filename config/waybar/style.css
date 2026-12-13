@@ -101,3 +101,51 @@ button { border: none; box-shadow: none; }
 .system-drawer {
     padding: 0 4px;
 }
+
+#taskbar {
+    margin: 0 4px;
+    padding: 0 2px;
+}
+
+#taskbar button {
+    min-width: 22px;
+    margin: 2px 1px;
+    padding: 0 3px;
+    border-radius: 4px;
+    background: transparent;
+}
+
+#taskbar button.active {
+    background: alpha(@accent, 0.16);
+}
+
+#taskbar button.minimized {
+    opacity: 0.55;
+}
+
+#custom-terminal-count {
+    margin: 0 3px;
+    padding: 0 5px;
+    color: @muted;
+}
+
+#custom-terminal-count.open {
+    color: @text;
+}
+
+#custom-obs {
+    margin: 0 4px;
+    padding: 0 7px;
+    border-radius: 5px;
+    color: @muted;
+}
+
+#custom-obs.ready {
+    color: @accent;
+}
+
+#custom-obs.recording {
+    color: @critical;
+    background: alpha(@critical, 0.16);
+    font-weight: bold;
+}

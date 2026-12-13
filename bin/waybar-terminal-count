@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+count=$(hyprctl clients -j | python3 -c '
+import json, sys
+clients = json.load(sys.stdin)
+print(sum(client.get("class", "").lower() == "kitty" for client in clients))
+')
+if (( count > 0 )); then
+    printf '{"text":" %s","tooltip":"%s Kitty terminal windows","class":"open"}\n' "$count" "$count"
+else
+    printf '{"text":"","tooltip":"No Kitty terminal windows","class":"closed"}\n'
+fi
