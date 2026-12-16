@@ -1,0 +1,51 @@
+{
+    "height": 24,
+    "margin": "2 160 0",
+    "spacing": 2,
+    "modules-left": [
+        "custom/fedora",
+        "clock",
+        "temperature",
+        "hyprland/workspaces",
+        "custom/terminal-count",
+        "wlr/taskbar"
+    ],
+    "modules-center": [
+        "hyprland/window"
+    ],
+    "modules-right": [
+        "custom/obs",
+        "idle_inhibitor",
+        "custom/bluetooth",
+        "network",
+        "wireplumber",
+        "cpu",
+        "battery"
+    ],
+    "clock": {
+        "format": "{:%H:%M %a}"
+    },
+    "wlr/taskbar": {
+        "format": "{icon}",
+        "icon-size": 16,
+        "tooltip-format": "{name}: {title}",
+        "on-click": "activate",
+        "on-click-middle": "close",
+        "active-first": true,
+        "ignore-list": [
+            "kitty"
+        ]
+    },
+    "custom/obs": {
+        "exec": "@HOME@/.local/bin/waybar-obs.py status",
+        "return-type": "json",
+        "interval": 2,
+        "on-click": "@HOME@/.local/bin/waybar-obs.py toggle"
+    },
+    "custom/terminal-count": {
+        "exec": "@HOME@/.local/bin/waybar-terminal-count",
+        "return-type": "json",
+        "interval": 2,
+        "on-click": "hyprctl dispatch focuswindow class:kitty"
+    }
+}

@@ -20,7 +20,18 @@ if len(sys.argv) not in (2, 3) or (len(sys.argv) == 3 and sys.argv[2] != "--inte
     raise SystemExit("Usage: apply-theme-apps.py <theme-name> [--intellij-only]")
 name = sys.argv[1]
 intellij_only = len(sys.argv) == 3
-if name not in {"everforest", "lawson-night", "black-arch", "cyberpunk", "jojo", "jjk", "forest-night", "gruvbox", "last-call", "underwater"}:
+def load_theme_registry() -> dict[str, dict[str, str]]:
+    registry = {}
+    for line in (THEME_ROOT / "themes.tsv").read_text().splitlines():
+        if not line.strip() or line.startswith("#"):
+            continue
+        theme_id, label, ide_display, ide_plugin, spotify = line.split("\t")
+        registry[theme_id] = {"label": label, "ide_display": ide_display, "ide_plugin": ide_plugin, "spotify": spotify}
+    return registry
+
+
+THEME_REGISTRY = load_theme_registry()
+if name not in THEME_REGISTRY:
     raise SystemExit(f"Unknown theme: {name}")
 theme = THEME_ROOT / name
 palette = json.loads((theme / "app-palette.json").read_text())
@@ -203,17 +214,7 @@ def make_intellij_scheme(theme_name: str) -> str:
         "MATCHED_BRACE": (scheme_palette["accent"], scheme_palette["surface2"]),
         "TODO_DEFAULT": (scheme_palette["yellow"], scheme_palette["surface"]),
     }
-    scheme_names = {
-        "gruvbox": "Gruvbox Desktop",
-        "everforest": "Everforest Desktop",
-        "lawson-night": "Lawson Night Desktop",
-        "black-arch": "Black Arch Desktop",
-        "cyberpunk": "Cyberpunk Desktop",
-        "jojo": "JoJo Part 7 Desktop",
-        "forest-night": "Forest Night Desktop",
-        "last-call": "Last Call Desktop",
-        "underwater": "Underwater Desktop",
-    }
+    scheme_names = {theme_id: entry["ide_display"] for theme_id, entry in THEME_REGISTRY.items()}
     scheme = ET.Element("scheme", {
         "name": scheme_names[name], "version": "142", "parent_scheme": "Islands Dark"
     })
@@ -239,15 +240,8 @@ def update_intellij() -> None:
     if not config_root.is_dir():
         return
     theme_specs = {
-        "gruvbox": ("Gruvbox Desktop", "dev.hxh.deskthemepalettes.gruvbox"),
-        "everforest": ("Everforest Desktop", "dev.hxh.deskthemepalettes.everforest"),
-        "lawson-night": ("Lawson Night Desktop", "dev.hxh.deskthemepalettes.lawsonnight"),
-        "black-arch": ("Black Arch Desktop", "dev.hxh.deskthemepalettes.blackarch"),
-        "cyberpunk": ("Cyberpunk Desktop", "dev.hxh.deskthemepalettes.cyberpunk"),
-        "jojo": ("JoJo Part 7 Desktop", "dev.hxh.deskthemepalettes.jojo"),
-        "forest-night": ("Forest Night Desktop", "dev.hxh.deskthemepalettes.forestnight"),
-        "last-call": ("Last Call Desktop", "dev.hxh.deskthemepalettes.lastcall"),
-        "underwater": ("Underwater Desktop", "dev.hxh.deskthemepalettes.underwater"),
+        theme_id: (entry["ide_display"], f"dev.hxh.deskthemepalettes.{entry['ide_plugin']}")
+        for theme_id, entry in THEME_REGISTRY.items()
     }
     plugin_xml = ET.Element("idea-plugin")
     ET.SubElement(plugin_xml, "id").text = "dev.hxh.deskthemepalettes"
@@ -498,18 +492,7 @@ def update_spotify() -> None:
     if not (config_path.is_file() and colors_path.is_file() and executable.is_file()):
         return
 
-    scheme_names = {
-        "gruvbox": "Gruvbox",
-        "everforest": "Everforest",
-        "lawson-night": "LawsonNight",
-        "black-arch": "BlackArch",
-        "cyberpunk": "Cyberpunk",
-        "jojo": "JoJoPart7",
-        "forest-night": "ForestNight",
-        "last-call": "LastCall",
-        "underwater": "Underwater",
-    }
-    scheme = scheme_names[name]
+    scheme = THEME_REGISTRY[name]["spotify"]
     color = lambda key: palette[key].lstrip("#")
     values = {
         "text": color("fg"), "subtext": color("muted"),

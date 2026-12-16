@@ -32,8 +32,8 @@ while (($#)); do
 done
 
 case "$initial_theme" in
-    everforest|forest-night|lawson-night|black-arch|cyberpunk|jojo|jjk|gruvbox|last-call|underwater) ;;
-    *) echo "Unknown theme: $initial_theme" >&2; echo 'Choose: everforest, forest-night, lawson-night, black-arch, cyberpunk, jojo, jjk, gruvbox, last-call, underwater' >&2; exit 2 ;;
+    everforest|forest-night|lawson-night|black-arch|cyberpunk|jojo|gruvbox|last-call|underwater|gachiakuta|one-piece|black-clover) ;;
+    *) echo "Unknown theme: $initial_theme" >&2; echo 'Choose: everforest, forest-night, lawson-night, black-arch, cyberpunk, jojo, gruvbox, last-call, underwater, gachiakuta, one-piece, black-clover' >&2; exit 2 ;;
 esac
 
 sudo dnf install -y \

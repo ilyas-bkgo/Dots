@@ -1,0 +1,11 @@
+/* Fully opaque one-piece palette. Kept self-contained for Wofi's GTK CSS loader. */
+* { font-family: "Noto Sans", sans-serif; font-size: 14px; color: #f4f3ef; }
+window { margin: 0; padding: 10px; border: 2px solid #b6c545; border-radius: 8px; background-image: none; background-color: #111310; }
+#outer-box, #inner-box, #scroll { margin: 4px; padding: 5px; background-image: none; background-color: #111310; }
+#input { margin: 5px; padding: 9px; border: 1px solid #b6c545; border-radius: 5px; color: #f4f3ef; background-image: none; background-color: #1c201a; }
+#entry { padding: 7px; border-radius: 5px; background-image: none; background-color: #111310; }
+#text { color: #f4f3ef; text-shadow: none; }
+#entry:selected { background-image: none; background-color: #b6c545; }
+#entry:selected #text { color: #111310; }
+
+#img { margin: 3px 14px 3px 3px; }

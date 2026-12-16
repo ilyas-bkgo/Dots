@@ -1,0 +1,12 @@
+/* gachiakuta colors for the existing Waybar layout. */
+@define-color bar_bg #111014;
+@define-color surface #1d1a1d;
+@define-color surface2 #30292b;
+@define-color text #ece4d6;
+@define-color muted #82766f;
+@define-color accent #d23f35;
+@define-color accent2 #f0b62d;
+@define-color success #82966b;
+@define-color warning #e6a927;
+@define-color critical #be3340;
+@define-color border #82766f;

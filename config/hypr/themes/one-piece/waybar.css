@@ -1,0 +1,12 @@
+/* one-piece colors for the existing Waybar layout. */
+@define-color bar_bg #111310;
+@define-color surface #1c201a;
+@define-color surface2 #2c3328;
+@define-color text #f4f3ef;
+@define-color muted #93988d;
+@define-color accent #b6c545;
+@define-color accent2 #46b2d4;
+@define-color success #93a94d;
+@define-color warning #d9c55f;
+@define-color critical #bf5550;
+@define-color border #93988d;

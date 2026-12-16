@@ -1,36 +1,21 @@
 {
+    "include": ["~/.config/waybar/style-active/modules.jsonc"],
     "layer": "top",
     "position": "top",
-    "height": 26,
-    "margin": "0 40 0 40",
-    "spacing": 5,
-    "modules-left": [
-        "custom/fedora",
-        "custom/terminal-count",
-        "clock",
-        "wlr/taskbar",
-        "hyprland/window"
-    ],
-    "modules-center": [
-        "hyprland/workspaces"
-    ],
-    "modules-right": [
-        "custom/obs",
-        "group/system",
-        "idle_inhibitor",
-        "network",
-        "custom/bluetooth",
-        "tray",
-        "wireplumber",
-        "hyprland/language",
-        "custom/display",
-        "custom/platform-profile",
-        "battery"
-    ],
     "custom/fedora": {
         "format": "<span font=\"Font Awesome 6 Brands\"></span>",
         "tooltip": "Open desktop menu",
         "on-click": "@HOME@/.local/bin/waybar-menu"
+    },
+    "custom/fedora-updates": {
+        "exec": "@HOME@/.local/bin/waybar-fedora-updates",
+        "return-type": "json",
+        "format": "<span font=\"Font Awesome 6 Free Solid\"></span>",
+        "hide-empty-text": true,
+        "interval": 7200,
+        "signal": 7,
+        "exec-on-event": false,
+        "on-click": "/usr/bin/kitty --class fedora-system-update --title 'Fedora System Update' @HOME@/.local/bin/fedora-update-prompt"
     },
     "hyprland/window": {
         "format": "{}",
@@ -41,14 +26,7 @@
         }
     },
     "hyprland/workspaces": {
-        "disable-scroll": true,
-        "all-outputs": true,
-        "persistent-workspaces": {
-            "*": 5
-        },
         "format": "{icon}",
-        "active-only": false,
-        "on-click": "activate",
         "format-icons": {
             "1": "一",
             "2": "二",
@@ -59,9 +37,15 @@
             "7": "七",
             "8": "八",
             "9": "九",
-            "10": "十",
-            "default": "一"
-        }
+            "10": "十"
+        },
+        "disable-scroll": true,
+        "all-outputs": true,
+        "persistent-workspaces": {
+            "*": 5
+        },
+        "active-only": false,
+        "on-click": "activate"
     },
     "custom/platform-profile": {
         "format": "{icon}",
@@ -90,7 +74,6 @@
         "tooltip": false
     },
     "clock": {
-        "format": "{:%d.%m.%Y  |  %H:%M}",
         "tooltip-format": "<big>{:%A, %d %B %Y}</big>",
         "on-click": "gnome-calendar",
         "interval": 1
@@ -159,12 +142,14 @@
         ]
     },
     "custom/system": {
+        "on-click": "/usr/bin/kitty --title System-Monitor btop",
         "exec": "@HOME@/.local/bin/waybar-system-info",
         "return-type": "json",
         "on-click-right": "@HOME@/.local/bin/waybar-close-app",
         "tooltip": true
     },
     "cpu": {
+        "on-click": "/usr/bin/kitty --title System-Monitor btop",
         "interval": 2,
         "format": "<span font=\"Font Awesome 6 Free Solid\"></span> {usage}%",
         "tooltip": false
@@ -177,29 +162,5 @@
     "tray": {
         "icon-size": 16,
         "spacing": 8
-    },
-    "wlr/taskbar": {
-        "format": "{icon}",
-        "icon-size": 16,
-        "tooltip-format": "{name}: {title}",
-        "on-click": "activate",
-        "on-click-middle": "close",
-        "active-first": true,
-        "ignore-list": [
-            "kitty"
-        ]
-    },
-    "custom/terminal-count": {
-        "exec": "@HOME@/.local/bin/waybar-terminal-count",
-        "return-type": "json",
-        "interval": 2,
-        "tooltip": true,
-        "on-click": "hyprctl dispatch focuswindow class:kitty"
-    },
-    "custom/obs": {
-        "exec": "@HOME@/.local/bin/waybar-obs.py status",
-        "return-type": "json",
-        "interval": 2,
-        "on-click": "@HOME@/.local/bin/waybar-obs.py toggle"
     }
 }

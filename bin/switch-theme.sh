@@ -19,20 +19,24 @@ apply_wallpaper() {
     "$HOME/.local/bin/everforest-wallpaper" --apply "$1"
 }
 
+registry="$theme_root/themes.tsv"
+default_theme=$(awk -F '\t' '$1 !~ /^#/ { print $1; exit }' "$registry" 2>/dev/null || true)
+[[ -n "$default_theme" ]] || default_theme=everforest
 startup=false
 if [[ "${1:-}" == "--startup" ]]; then
     startup=true
     theme=$(cat "$config_home/hypr/theme-current" 2>/dev/null || true)
-    [[ -n "$theme" ]] || theme=everforest
+    [[ -n "$theme" ]] || theme=$default_theme
 else
     [[ $# -eq 1 ]] || { printf 'Usage: %s <theme-name>\n' "$0" >&2; exit 2; }
     theme=$1
 fi
 
-case "$theme" in
-    everforest|lawson-night|black-arch|cyberpunk|jojo|jjk|forest-night|gruvbox|last-call|underwater) ;;
-    *) printf 'Unknown theme: %s (available: everforest, lawson-night, black-arch, cyberpunk, jojo, jjk, forest-night, gruvbox, last-call, underwater)\n' "$theme" >&2; exit 2 ;;
-esac
+if [[ ! -r "$registry" ]] || ! awk -F '\t' -v wanted="$theme" '$1 !~ /^#/ && $1 == wanted { found=1 } END { exit !found }' "$registry"; then
+    available=$(awk -F '\t' '$1 !~ /^#/ { print $1 }' "$registry" 2>/dev/null | paste -sd ', ' - || true)
+    printf 'Unknown theme: %s (available: %s)\n' "$theme" "${available:-none}" >&2
+    exit 2
+fi
 
 dir="$theme_root/$theme"
 for file in hyprland.lua hyprlock.conf waybar.css kitty.conf gtk.css gtk4.css; do
@@ -78,12 +82,6 @@ atomic_link "$dir/wofi.css" "$wofi_dir/theme-colors.css"
 atomic_link "$dir/kitty.conf" "$kitty_dir/theme.conf"
 atomic_link "$dir/gtk.css" "$gtk3_dir/gtk.css"
 atomic_link "$dir/gtk4.css" "$gtk4_dir/gtk.css"
-if command -v python3 >/dev/null 2>&1; then
-    if ! "$(dirname -- "${BASH_SOURCE[0]}")/apply-theme-apps.py" "$theme"; then
-        printf 'Some application colors could not be applied.\n' >&2
-    fi
-fi
-
 wallpaper_status=0
 if apply_wallpaper "$wallpaper"; then
     printf '%s\n' "$theme" > "$config_home/hypr/theme-current"
@@ -92,6 +90,13 @@ if apply_wallpaper "$wallpaper"; then
 else
     printf 'Theme files were switched, but the wallpaper was not applied.\n' >&2
     wallpaper_status=1
+fi
+
+# App integrations can restart applications or run expensive tools such as
+# Spicetify. Apply them in one detached worker so the desktop switch stays quick.
+if command -v python3 >/dev/null 2>&1; then
+    tools_dir="$(dirname -- "${BASH_SOURCE[0]}")"
+    setsid "$tools_dir/apply-theme-apps-async.sh" >/dev/null 2>&1 </dev/null &
 fi
 
 if command -v gsettings >/dev/null 2>&1; then

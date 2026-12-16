@@ -1,0 +1,165 @@
+* {
+    font-family: "Noto Sans", sans-serif;
+    font-size: 12px;
+    border: none;
+    border-radius: 0;
+    min-height: 0;
+}
+
+window#waybar {
+    background: @bar_bg;
+    color: @text;
+}
+
+button { border: none; box-shadow: none; }
+
+#custom-fedora {
+    margin: 1px 4px 1px 8px;
+    padding: 0 5px;
+    color: @accent;
+    font-size: 17px;
+}
+
+#window {
+    margin: 1px 4px;
+    padding: 0 8px;
+    color: @text;
+}
+
+#workspaces {
+    margin: 1px 6px;
+    padding: 0 4px;
+    border-radius: 6px;
+    background: alpha(@bar_bg, 0.75);
+}
+
+#workspaces button {
+    font-family: "Noto Sans CJK JP", "Noto Sans", sans-serif;
+    min-width: 12px;
+    padding: 0 4px;
+    margin: 1px 2px;
+    border-radius: 5px;
+    color: @muted;
+    background: transparent;
+}
+
+#workspaces button:hover { color: @text; background: @surface; }
+#workspaces button.active,
+#workspaces button.active:hover {
+    color: @accent;
+    background: alpha(@accent, 0.22);
+    font-weight: 700;
+}
+#workspaces button.urgent { color: @critical; }
+
+#custom-fedora-updates,
+#custom-platform-profile,
+#custom-display,
+#temperature,
+#clock,
+#wireplumber,
+#battery,
+#language,
+#idle_inhibitor,
+#network,
+#custom-bluetooth,
+#tray {
+    margin: 1px 2px;
+    padding: 0 6px;
+    color: @text;
+    background: transparent;
+}
+
+#custom-fedora-updates {
+    margin-left: 0;
+    padding: 0 5px;
+    border-radius: 5px;
+    color: @accent;
+}
+
+#custom-fedora-updates:hover { background: alpha(@accent, 0.14); }
+#custom-platform-profile { color: @accent; padding-left: 10px; }
+#custom-display { color: @warning; }
+#temperature,
+#battery,
+#network { color: @muted; }
+#temperature.critical { color: @critical; }
+#clock { color: @accent; font-weight: bold; padding: 0 12px; }
+#wireplumber { color: @accent; }
+#battery.warning:not(.charging) { color: @warning; }
+#battery.critical:not(.charging) { color: @critical; }
+#language { color: @text; }
+#idle_inhibitor { color: @success; }
+#network.disconnected { color: @critical; }
+#custom-bluetooth { color: @success; }
+
+#group-system {
+    margin: 1px 2px;
+    padding: 0 4px;
+    border-radius: 6px;
+    background: transparent;
+}
+
+#custom-system {
+    color: @warning;
+    font-size: 16px;
+    padding: 0 4px;
+}
+
+#cpu,
+#memory {
+    color: @warning;
+    padding: 0 4px;
+}
+
+.system-drawer {
+    padding: 0 4px;
+}
+
+#taskbar {
+    margin: 0 4px;
+    padding: 0 2px;
+}
+
+#taskbar button {
+    min-width: 22px;
+    margin: 2px 1px;
+    padding: 0 3px;
+    border-radius: 4px;
+    background: transparent;
+}
+
+#taskbar button.active {
+    background: alpha(@accent, 0.16);
+}
+
+#taskbar button.minimized {
+    opacity: 0.55;
+}
+
+#custom-obs {
+    margin: 0 4px;
+    padding: 0 7px;
+    border-radius: 5px;
+    color: @muted;
+}
+
+#custom-obs.ready {
+    color: @accent;
+}
+
+#custom-obs.recording {
+    color: @critical;
+    background: alpha(@critical, 0.16);
+    font-weight: bold;
+}
+
+#custom-terminal-count {
+    margin: 0 3px;
+    padding: 0 5px;
+    color: @muted;
+}
+
+#custom-terminal-count.open {
+    color: @text;
+}

@@ -2,12 +2,12 @@
 
 My Hyprland desktop: a thin Waybar, animated wallpaper transitions, transparent coverflow pickers, and a themed lockscreen.
 
-Ten themes: Everforest, Forest Night, Lawson Night, Black Arch, Cyberpunk, JoJo, Yuta, Gruvbox, Last Call, and Underwater. Yuta keeps the internal name `jjk`. Bleach is not included.
+Twelve themes: Everforest, Forest Night, Lawson Night, Black Arch, Cyberpunk, JoJo, Gruvbox, Last Call, Underwater, Gachiakuta, One Piece, and Black Clover. Bleach is not included.
 
 ## Included
 
 - Hyprland Lua configuration, window animations, keybindings, and theme palettes.
-- Original 26px Waybar layout and its network, audio, Bluetooth, display, and power panels.
+- Four Waybar styles: Floating Islands, Minimal, Tinted Glass, and Accent Rail. Each keeps the network, audio, Bluetooth, display, power, OBS, and taskbar modules.
 - Wallpaper and theme pickers rendered over the desktop using GTK 4 layer shell. Arrow keys/A/D or the mouse wheel browse; Enter applies; Escape closes. No footer hints.
 - `swww` wallpaper transitions with a `swaybg` fallback, plus persistent wallpaper selection.
 - Hyprlock with themed wallpaper, large clock, live seconds, and animated password feedback.
@@ -44,7 +44,7 @@ cd Dots
 ./install-fedora.sh --theme underwater
 ```
 
-The installer includes ten themes. Underwater, Everforest, and Last Call are ready to select during install or later with **Super+Ctrl+T**. Choose another initial theme by passing its name, for example `./install-fedora.sh --theme everforest`.
+The installer includes twelve themes. All twelve themes are ready to select during install or later with **Super+Ctrl+T**. Cycle Waybar styles with **Super+Ctrl+B**. Choose another initial theme by passing its name, for example `./install-fedora.sh --theme everforest`.
 
 To install only the dotfiles on a system that already has the dependencies, use `python3 install.py --theme underwater`; preview paths first with `python3 install.py --dry-run`.
 
@@ -58,7 +58,9 @@ The application theme updater writes palettes to supported installed apps (inclu
 
 | Shortcut | Action |
 | --- | --- |
-| Super+W | Wallpaper picker |
+| Super+W | Active-theme wallpaper picker |
+| Super+Shift+W | All-theme wallpaper library |
+| Super+Ctrl+B | Cycle Waybar styles |
 | Super+Ctrl+T | Theme picker |
 | Super+P / Super+Shift+P | Centered floating / pseudo tiling |
 | Super+L | Lock screen |

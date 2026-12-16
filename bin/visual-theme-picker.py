@@ -6,6 +6,7 @@ import os
 import math
 import time
 import hashlib
+import json
 import cairo
 import subprocess
 import sys
@@ -32,18 +33,24 @@ CONFIG = Path(os.environ.get("XDG_CONFIG_HOME", HOME / ".config"))
 CACHE = Path(os.environ.get("XDG_CACHE_HOME", HOME / ".cache")) / "visual-theme-picker"
 THEME_ROOT = CONFIG / "hypr" / "themes"
 WALLPAPER_ROOT = HOME / ".local" / "share" / "wallpapers"
-THEMES = ("everforest", "lawson-night", "black-arch", "cyberpunk", "jojo", "jjk", "forest-night", "gruvbox", "last-call", "underwater")
-PALETTES = {
-    "gruvbox": ("#282828", "#d79921", "#ebdbb2"),
-    "everforest": ("#323d43", "#a7c080", "#d8caac"),
-    "lawson-night": ("#1e1e2e", "#89b4fa", "#cdd6f4"),
-    "black-arch": ("#000000", "#989898", "#ffffff"),
-    "cyberpunk": ("#10131b", "#ff3b81", "#00e5ff"),
-    "jojo": ("#17151b", "#d0a753", "#8196c2"),
-    "forest-night": ("#1a2125", "#8fbc8f", "#c9d1d9"),
-    "last-call": ("#0b1d20", "#00c6c2", "#94b3b5"),
-    "underwater": ("#001c1f", "#4fb7ae", "#d4e1e8"),
-}
+
+
+def load_theme_registry() -> dict[str, dict[str, str]]:
+    registry = {}
+    for line in (THEME_ROOT / "themes.tsv").read_text().splitlines():
+        if not line.strip() or line.startswith("#"):
+            continue
+        theme, label, ide_display, ide_plugin, spotify = line.split("\t")
+        registry[theme] = {"label": label, "ide_display": ide_display, "ide_plugin": ide_plugin, "spotify": spotify}
+    return registry
+
+
+THEME_REGISTRY = load_theme_registry()
+THEMES = tuple(THEME_REGISTRY)
+PALETTES = {}
+for theme in THEMES:
+    palette = json.loads((THEME_ROOT / theme / "app-palette.json").read_text())
+    PALETTES[theme] = (palette["bg"], palette["accent"], palette["fg"])
 EXTENSIONS = {".png", ".jpg", ".jpeg", ".webp", ".avif"}
 
 CSS = b"""
@@ -79,13 +86,32 @@ def thumb_for(path: Path) -> Path:
         return path
 
 
+def image_files(*folders: Path) -> list[Path]:
+    """List supported images from shallow folders, de-duplicating symlink aliases."""
+    images: dict[Path, Path] = {}
+    for folder in folders:
+        try:
+            entries = folder.iterdir()
+            for path in entries:
+                if path.suffix.lower() not in EXTENSIONS:
+                    continue
+                try:
+                    resolved = path.resolve(strict=True)
+                    if resolved.is_file():
+                        images.setdefault(resolved, path)
+                except (OSError, RuntimeError):
+                    # Ignore broken links and files removed while the picker starts.
+                    continue
+        except OSError:
+            continue
+    return sorted(images.values(), key=lambda path: (path.name.casefold(), str(path).casefold()))
+
+
 def theme_preview(theme: str) -> Path | None:
     folder = THEME_ROOT / theme
     candidates = sorted(p for p in folder.glob("preview*") if p.suffix.lower() in EXTENSIONS)
     candidates += [folder / "wallpaper.jpg", folder / "wallpaper.png", folder / "wallpaper.webp"]
-    backgrounds = folder / "backgrounds"
-    candidates += sorted(p for p in backgrounds.glob("*") if p.suffix.lower() in EXTENSIONS)
-    candidates += sorted(p for p in (WALLPAPER_ROOT / theme).iterdir() if p.suffix.lower() in EXTENSIONS) if (WALLPAPER_ROOT / theme).is_dir() else []
+    candidates += image_files(folder / "backgrounds", WALLPAPER_ROOT / theme)
     return next((p for p in candidates if p.is_file()), None)
 
 
@@ -107,15 +133,32 @@ class Carousel(Gtk.Application):
             for theme in THEMES:
                 preview = theme_preview(theme)
                 if preview:
-                    self.items.append((theme, preview, "Yuta" if theme == "jjk" else "Forest Night" if theme == "forest-night" else "Last Call" if theme == "last-call" else "Underwater" if theme == "underwater" else theme))
+                    self.items.append((theme, preview, THEME_REGISTRY[theme]["label"]))
             try:
                 self.index = next(i for i, item in enumerate(self.items) if item[0] == self.theme)
             except StopIteration:
                 self.index = 0
         else:
-            folder = THEME_ROOT / self.theme / "backgrounds"
-            if not folder.is_dir():
-                folder = WALLPAPER_ROOT / self.theme
+            if mode == "wallpapers":
+                groups = [(self.theme, THEME_ROOT / self.theme / "backgrounds"), (self.theme, WALLPAPER_ROOT / self.theme)]
+            else:
+                groups = []
+                try:
+                    wallpaper_dirs = sorted((p for p in WALLPAPER_ROOT.iterdir() if p.is_dir()), key=lambda p: p.name.casefold())
+                except OSError:
+                    wallpaper_dirs = []
+                for folder in wallpaper_dirs:
+                    groups.extend(((folder.name, THEME_ROOT / folder.name / "backgrounds"), (folder.name, folder)))
+                known = {name for name, _folder in groups}
+                try:
+                    theme_dirs = sorted((p for p in THEME_ROOT.iterdir() if p.is_dir()), key=lambda p: p.name.casefold())
+                except OSError:
+                    theme_dirs = []
+                for folder in theme_dirs:
+                    backgrounds = folder / "backgrounds"
+                    if folder.name not in known and backgrounds.is_dir():
+                        groups.append((folder.name, backgrounds))
+
             active = None
             for link in (CONFIG / "hypr" / "wallpaper-active", CONFIG / "hypr" / "current-wallpaper"):
                 try:
@@ -125,11 +168,17 @@ class Carousel(Gtk.Application):
                         break
                 except (OSError, RuntimeError):
                     pass
-            if folder.is_dir():
-                for path in sorted(folder.iterdir(), key=lambda p: p.name.lower()):
-                    if path.is_file() and path.suffix.lower() in EXTENSIONS:
-                        label = path.stem
-                        self.items.append((str(path), path, label))
+
+            folders = tuple(folder for _name, folder in groups)
+            paths = image_files(*folders)
+            def owner(path: Path) -> str:
+                parent = path.parent.resolve()
+                return next((name for name, folder in groups if folder.resolve() == parent), self.theme)
+            paths.sort(key=lambda path: (owner(path).casefold(), path.name.casefold(), str(path).casefold()))
+            for path in paths:
+                theme_name = owner(path)
+                label = path.stem if mode == "wallpapers" else f"{THEME_REGISTRY.get(theme_name, {}).get('label', theme_name.replace('-', ' ').title())} — {path.stem}"
+                self.items.append((theme_name, path, label))
             self.index = next((i for i, item in enumerate(self.items) if active and item[1].resolve() == active), 0)
 
     def do_activate(self):
@@ -264,9 +313,41 @@ class Carousel(Gtk.Application):
         self.started=time.monotonic(); self.canvas.queue_draw()
 
     def clicked(self, gesture, count, x, y):
-        width=self.canvas.get_width()
-        if width*.32<x<width*.68: self.apply()
-        else: self.move(-1 if x<width/2 else 1)
+        width, height = self.canvas.get_width(), self.canvas.get_height()
+        if not width or not height:
+            return
+
+        # draw() scales around the canvas center while the picker animates. Undo
+        # that transform so hit testing follows the cards the user sees.
+        scale = .96 + .04 * self.reveal
+        x = (x - width / 2) / scale + width / 2
+        y = (y - height / 2) / scale + height / 2
+        cw, ch = width * .50, height * .52
+        cy = height * .47
+        visible = min(9, len(self.items))
+        offsets = range(-(visible // 2), visible - visible // 2)
+        picked = None
+        # Match draw() order: nearer cards are painted last and receive clicks
+        # where cards overlap.
+        for offset in sorted(offsets, key=lambda n: -abs(n + self.target - self.position)):
+            relative = offset + self.target - self.position
+            if abs(relative) > 4:
+                continue
+            distance = abs(relative)
+            card_scale = max(.65, 1 - distance * .12)
+            card_width = cw * (1 if distance < .05 else max(.28, 1 - distance * .48)) * card_scale
+            card_height = ch * card_scale
+            left = width / 2 + relative * width * .19 - card_width / 2
+            top = cy - card_height / 2
+            if left <= x <= left + card_width and top <= y <= top + card_height:
+                picked = offset
+
+        if picked is None:
+            return
+        if picked == 0:
+            self.apply()
+        else:
+            self.move(picked)
 
     def scrolled(self, controller, dx, dy):
         self.move(1 if (dy or dx)>0 else -1); return True
@@ -288,8 +369,8 @@ class Carousel(Gtk.Application):
 
 
 def main():
-    if len(sys.argv) != 2 or sys.argv[1] not in {"themes", "wallpapers"}:
-        raise SystemExit("Usage: visual-theme-picker.py themes|wallpapers")
+    if len(sys.argv) != 2 or sys.argv[1] not in {"themes", "wallpapers", "library"}:
+        raise SystemExit("Usage: visual-theme-picker.py themes|wallpapers|library")
     app = Carousel(sys.argv[1])
     raise SystemExit(app.run(None))
 

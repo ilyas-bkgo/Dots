@@ -1,0 +1,43 @@
+#!/usr/bin/python3
+import json
+import subprocess
+
+
+def count_updates(cache_mode):
+    result = subprocess.run(
+        ["/usr/bin/dnf5", cache_mode, "--quiet", "check-upgrade", "--json"],
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
+    if result.returncode not in (0, 100):
+        raise ValueError("DNF update check failed")
+
+    data = json.loads(result.stdout or "{}")
+    packages = {
+        (package["name"], package["arch"])
+        for group in ("upgrades", "obsoleting")
+        for package in data.get(group, [])
+    }
+    return len(packages)
+
+
+def main():
+    for mode in ("--refresh", "--cacheonly"):
+        try:
+            count = count_updates(mode)
+        except (OSError, subprocess.TimeoutExpired, ValueError, KeyError, TypeError):
+            continue
+        if count:
+            package = "package update" if count == 1 else "package updates"
+            tooltip = f"{count} Fedora {package} available"
+            if mode == "--cacheonly":
+                tooltip += " (cached)"
+            print(json.dumps({"text": "⬇", "tooltip": tooltip}))
+            return
+        break
+    print(json.dumps({"text": ""}))
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,94 @@
+window#waybar {
+    background: transparent;
+}
+
+window#waybar > box {
+    background: mix(@bar_bg, @surface, 0.12);
+    border-radius: 6px;
+    box-shadow: inset 0 0 0 1px alpha(@border, 0.7);
+    padding: 0 7px;
+}
+
+#custom-fedora {
+    margin: 0 3px 0 0;
+    padding: 0 4px;
+    font-size: 15px;
+}
+
+#clock,
+#wireplumber,
+#custom-bluetooth,
+#idle_inhibitor,
+#cpu,
+#memory {
+    color: @text;
+}
+
+#clock,
+#wireplumber,
+#custom-bluetooth,
+#idle_inhibitor,
+#temperature,
+#network,
+#battery,
+#cpu {
+    margin: 0;
+    padding: 0 5px;
+}
+
+#window {
+    font-weight: 600;
+}
+
+#workspaces {
+    background: transparent;
+    margin: 1px 0;
+    padding: 0 2px;
+}
+
+#workspaces button {
+    min-width: 16px;
+    margin: 3px 1px;
+    padding: 0 2px;
+    border-radius: 3px;
+    background: @surface2;
+}
+
+#workspaces button.active,
+#workspaces button.active:hover {
+    background: @accent;
+    color: @bar_bg;
+    box-shadow: inset 0 -2px alpha(@bar_bg, 0.3);
+}
+
+#workspaces button.urgent {
+    color: @critical;
+}
+
+#taskbar {
+    margin: 0 5px;
+    padding: 0 4px;
+    border-left: 1px solid alpha(@border, 0.7);
+}
+
+#taskbar button {
+    min-width: 22px;
+    margin: 3px 1px;
+    padding: 0 3px;
+    border-radius: 4px;
+    background: transparent;
+}
+
+#taskbar button.active {
+    background: alpha(@accent, 0.16);
+}
+
+#custom-obs {
+    padding: 0 7px;
+    border-radius: 5px;
+}
+
+#custom-obs.recording {
+    background: alpha(@critical, 0.16);
+    color: @critical;
+}

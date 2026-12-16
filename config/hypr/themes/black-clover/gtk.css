@@ -1,0 +1,30 @@
+/* black-clover GTK palette. */
+@define-color window_bg_color #080d0a;
+@define-color view_bg_color #080d0a;
+@define-color theme_base_color #080d0a;
+@define-color window_fg_color #e9f4e9;
+@define-color view_fg_color #e9f4e9;
+@define-color theme_text_color #e9f4e9;
+@define-color accent_color #4ade80;
+@define-color accent_bg_color #4ade80;
+@define-color accent_fg_color #080d0a;
+@define-color headerbar_bg_color #121d16;
+@define-color headerbar_fg_color #e9f4e9;
+@define-color borders #94ae9b;
+@define-color error_color #f05d58;
+@define-color warning_color #f5d565;
+@define-color success_color #4ade80;
+
+/* Palette hooks consumed by GTK3/GTK4 dark themes. */
+@define-color theme_bg_color @window_bg_color;
+@define-color theme_base_color @view_bg_color;
+@define-color theme_fg_color @window_fg_color;
+@define-color theme_text_color @view_fg_color;
+@define-color theme_selected_bg_color @accent_bg_color;
+@define-color theme_selected_fg_color @accent_fg_color;
+@define-color theme_unfocused_bg_color @window_bg_color;
+@define-color theme_unfocused_fg_color @window_fg_color;
+@define-color theme_unfocused_base_color @view_bg_color;
+@define-color theme_unfocused_selected_bg_color @accent_bg_color;
+@define-color theme_unfocused_selected_fg_color @accent_fg_color;
+selection { background-color: @accent_bg_color; color: @accent_fg_color; }

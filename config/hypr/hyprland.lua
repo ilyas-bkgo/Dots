@@ -37,7 +37,6 @@ hl.on("hyprland.start", function ()
     hl.exec_cmd("systemctl --user import-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP")
     hl.exec_cmd("systemctl --user restart xdg-desktop-portal-hyprland")
     hl.exec_cmd("@HOME@/.local/bin/start-xdg-desktop-portal")
-    hl.exec_cmd("waybar")
     hl.exec_cmd("@HOME@/.local/bin/switch-theme.sh --startup")
 end)
 
@@ -158,6 +157,7 @@ hl.bind(mainMod .. " + SHIFT + SPACE", hl.dsp.exec_cmd("hyprctl switchxkblayout 
 
 -- Core Apps & Menu
 hl.bind("SUPER + CTRL + T", hl.dsp.exec_cmd("@HOME@/.local/bin/visual-theme-picker.py themes"))
+hl.bind("SUPER + CTRL + B", hl.dsp.exec_cmd("@HOME@/.config/waybar/select-style.sh --cycle"))
 hl.bind(mainMod .. " + Q", hl.dsp.window.close())
 hl.bind(mainMod .. " + RETURN", hl.dsp.exec_cmd(terminal))
 hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("exit"))
@@ -166,6 +166,7 @@ hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd(menu))
 hl.bind(mainMod .. " + K", hl.dsp.exec_cmd("@HOME@/.local/bin/hypr-keybindings"))
 hl.bind(mainMod .. " + W", hl.dsp.exec_cmd("@HOME@/.local/bin/visual-theme-picker.py wallpapers"))
+hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd("@HOME@/.local/bin/visual-theme-picker.py library"))
 -- Super+P toggles a comfortably sized, centered floating window. Keep the
 -- dwindle pseudo-tile toggle on Super+Shift+P.
 hl.bind(mainMod .. " + P", function ()

@@ -1,0 +1,9 @@
+/* Fully opaque black-clover palette. Kept self-contained for Wofi's GTK CSS loader. */
+* { font-family: "Noto Sans", sans-serif; font-size: 14px; color: #e9f4e9; }
+window { margin: 0; padding: 10px; border: 2px solid #94ae9b; border-radius: 8px; background-image: none; background-color: #080d0a; }
+#outer-box, #inner-box, #scroll { margin: 4px; padding: 5px; background-image: none; background-color: #080d0a; }
+#input { margin: 5px; padding: 9px; border: 1px solid #94ae9b; border-radius: 5px; color: #e9f4e9; background-image: none; background-color: #121d16; }
+#entry { padding: 7px; border-radius: 5px; background-image: none; background-color: #080d0a; }
+#text { color: #e9f4e9; text-shadow: none; }
+#entry:selected { background-image: none; background-color: #4ade80; }
+#entry:selected #text { color: #080d0a; }

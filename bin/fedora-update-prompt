@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+set -u
+
+exec 9>"${XDG_RUNTIME_DIR:?}/fedora-update-prompt.lock"
+flock -n 9 || exit 0
+
+printf '\n\033[1;36m  Fedora System Update\033[0m\n\n'
+read -r -p '  Check for and install Fedora system updates? [y/N] ' answer
+case "$answer" in
+    y|Y|yes|YES|Yes) ;;
+    *) exit 0 ;;
+esac
+
+printf '\n'
+if /usr/bin/sudo /usr/bin/dnf5 --refresh --setopt=assumeyes=False upgrade; then
+    pkill -RTMIN+7 -x waybar || true
+else
+    printf '\nThe update did not complete. Review the output above.\n'
+fi
+printf '\n'
+read -r -p 'Press Enter to close. ' _

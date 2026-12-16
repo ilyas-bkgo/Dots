@@ -1,0 +1,12 @@
+/* black-clover colors for the existing Waybar layout. */
+@define-color bar_bg #080d0a;
+@define-color surface #121d16;
+@define-color surface2 #1c3022;
+@define-color text #e9f4e9;
+@define-color muted #94ae9b;
+@define-color accent #4ade80;
+@define-color accent2 #f08a43;
+@define-color success #4ade80;
+@define-color warning #f5d565;
+@define-color critical #f05d58;
+@define-color border #94ae9b;

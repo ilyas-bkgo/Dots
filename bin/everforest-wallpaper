@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
 set -uo pipefail
-export PATH="$HOME/.local/bin:$PATH"
 
 wallpaper_dir="$HOME/.local/share/wallpapers"
-config_dir="$HOME/.config/hypr"
+config_dir="${XDG_CONFIG_HOME:-$HOME/.config}/hypr"
 state_file="$config_dir/current-wallpaper"
 wofi_cmd=(env -u GTK_THEME wofi --dmenu --style "$HOME/.config/wofi/style.css" --width 560 --lines 12)
 
@@ -14,15 +13,21 @@ set_wallpaper_link() {
 }
 
 active_theme() {
-    local theme
+    local theme registry="$config_dir/themes/themes.tsv"
     theme=$(cat "$config_dir/theme-current" 2>/dev/null || true)
-    case "$theme" in everforest|lawson-night|black-arch|cyberpunk|jojo|jjk|forest-night|gruvbox|last-call|underwater) printf '%s\n' "$theme" ;; *) printf '%s\n' everforest ;; esac
+    if [[ -r "$registry" ]] && awk -F '\t' -v wanted="$theme" '$1 !~ /^#/ && $1 == wanted { found=1 } END { exit !found }' "$registry"; then
+        printf '%s\n' "$theme"
+    else
+        local fallback
+        fallback=$(awk -F '\t' '$1 !~ /^#/ { print $1; exit }' "$registry" 2>/dev/null || true)
+        printf '%s\n' "${fallback:-everforest}"
+    fi
 }
 
 active_theme_wallpaper() {
     local theme image
     theme=$(active_theme)
-    for image in "$config_dir/themes/$theme/wallpaper.png" "$config_dir/themes/$theme/wallpaper.jpg"; do
+    for image in "$config_dir/themes/$theme/"wallpaper.{png,jpg,webp}; do
         if [[ -r "$image" ]]; then printf '%s\n' "$image"; return 0; fi
     done
     printf '%s\n' "$wallpaper_dir/everforest/everforest.png"
@@ -30,6 +35,7 @@ active_theme_wallpaper() {
 
 apply_wallpaper() {
     local image=$1 pid log_dir log_file old_pid
+    local swww="$HOME/.local/bin/swww" daemon="$HOME/.local/bin/swww-daemon"
     if [[ ! -r "$image" ]]; then
         printf 'Wallpaper is missing or unreadable: %s\n' "$image" >&2
         return 1
@@ -37,15 +43,18 @@ apply_wallpaper() {
     log_dir="${XDG_STATE_HOME:-$HOME/.local/state}/wallpaper-picker"
     mkdir -p "$log_dir"
     log_file="$log_dir/swaybg.log"
-    if command -v swww >/dev/null 2>&1 && [[ -n "${WAYLAND_DISPLAY:-}" ]]; then
-        if ! swww query >/dev/null 2>&1; then
-            setsid swww-daemon >>"$log_dir/swww.log" 2>&1 </dev/null &
+    [[ -x "$swww" ]] || swww=$(command -v swww || true)
+    [[ -x "$daemon" ]] || daemon=$(command -v swww-daemon || true)
+    if [[ -n "$swww" && -n "${WAYLAND_DISPLAY:-}" ]]; then
+        if ! "$swww" query >/dev/null 2>&1 && [[ -n "$daemon" ]]; then
+            setsid "$daemon" >>"$log_dir/swww.log" 2>&1 </dev/null &
             for attempt in {1..30}; do
-                swww query >/dev/null 2>&1 && break
+                "$swww" query >/dev/null 2>&1 && break
                 sleep 0.1
             done
         fi
-        if swww img "$image" --transition-type grow --transition-pos center --transition-duration 1.2 --transition-bezier .22,1,.36,1 --transition-fps 60; then
+        if "$swww" img "$image" --transition-type wipe --transition-angle 45 --transition-duration 0.8 \
+            --transition-fps 60 >>"$log_dir/swww.log" 2>&1; then
             pkill -x swaybg 2>/dev/null || true
             printf '%s\n' "$image" > "$state_file"
             set_wallpaper_link "$image" || return 1
