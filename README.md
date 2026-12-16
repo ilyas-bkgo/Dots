@@ -1,82 +1,99 @@
 # Dots
 
-My Hyprland desktop: a thin Waybar, animated wallpaper transitions, transparent coverflow pickers, and a themed lockscreen.
+A personal Hyprland setup with 12 selectable themes, four Waybar layouts, animated wallpaper changes, and visual theme and wallpaper pickers.
 
-Twelve themes: Everforest, Forest Night, Lawson Night, Black Arch, Cyberpunk, JoJo, Gruvbox, Last Call, Underwater, Gachiakuta, One Piece, and Black Clover. Bleach is not included.
+![Black Clover desktop with Waybar](screenshots/themes/black-clover.jpg)
 
-## Included
+## Themes
 
-- Hyprland Lua configuration, window animations, keybindings, and theme palettes.
-- Four Waybar styles: Floating Islands, Minimal, Tinted Glass, and Accent Rail. Each keeps the network, audio, Bluetooth, display, power, OBS, and taskbar modules.
-- Wallpaper and theme pickers rendered over the desktop using GTK 4 layer shell. Arrow keys/A/D or the mouse wheel browse; Enter applies; Escape closes. No footer hints.
-- `swww` wallpaper transitions with a `swaybg` fallback, plus persistent wallpaper selection.
-- Hyprlock with themed wallpaper, large clock, live seconds, and animated password feedback.
-- Kitty, GTK 3/4, Wofi, and application palette templates.
-- Theme-aware Fastfetch: Fedora logo, fedora.devlog heading, and colors from the active palette. Run `fastfetch` again after switching themes.
-- Current wallpaper collections and per-theme defaults. Lawson Night uses the blue cloud scene; Gruvbox uses `gruvbox1.png`.
+Use **Super+Ctrl+T** to browse and apply a theme. The selected theme updates Hyprland, Waybar, Kitty, GTK, Wofi, the lock screen, and supported app colors.
 
-## Requirements
+<table>
+<tr>
+<td><img src="screenshots/themes/black-arch.jpg" alt="Black Arch theme" width="320"><br><b>Black Arch</b></td>
+<td><img src="screenshots/themes/black-clover.jpg" alt="Black Clover theme" width="320"><br><b>Black Clover</b></td>
+<td><img src="screenshots/themes/cyberpunk.jpg" alt="Cyberpunk theme" width="320"><br><b>Cyberpunk</b></td>
+</tr>
+<tr>
+<td><img src="screenshots/themes/everforest.jpg" alt="Everforest theme" width="320"><br><b>Everforest</b></td>
+<td><img src="screenshots/themes/forest-night.jpg" alt="Forest Night theme" width="320"><br><b>Forest Night</b></td>
+<td><img src="screenshots/themes/gachiakuta.jpg" alt="Gachiakuta theme" width="320"><br><b>Gachiakuta</b></td>
+</tr>
+<tr>
+<td><img src="screenshots/themes/gruvbox.jpg" alt="Gruvbox theme" width="320"><br><b>Gruvbox</b></td>
+<td><img src="screenshots/themes/jojo.jpg" alt="JoJo theme" width="320"><br><b>JoJo</b></td>
+<td><img src="screenshots/themes/last-call.jpg" alt="Last Call theme" width="320"><br><b>Last Call</b></td>
+</tr>
+<tr>
+<td><img src="screenshots/themes/lawson-night.jpg" alt="Lawson Night theme" width="320"><br><b>Lawson Night</b></td>
+<td><img src="screenshots/themes/one-piece.jpg" alt="One Piece theme" width="320"><br><b>One Piece</b></td>
+<td><img src="screenshots/themes/underwater.jpg" alt="Underwater theme" width="320"><br><b>Underwater</b></td>
+</tr>
+</table>
 
-This configuration uses **Hyprland's Lua API**, not the older `.conf` format. It was exported from Fedora 44. Monitors use their preferred resolution, automatic placement, and automatic scale, so the same rule works on laptops and desktops. The keyboard defaults to US and French AZERTY layouts; adjust those in `config/hypr/hyprland.lua` if needed. The Fedora helper installs the compositor and desktop packages with DNF.
+## Waybar styles
 
-Install these dependencies through your distribution or their upstream projects:
+Cycle layouts with **Super+Ctrl+B**. The style selection is kept when you change themes.
 
-- Hyprland with Lua configuration support, Hyprlock (tested with 0.9.7), Waybar, Kitty 0.37 or newer for cursor trails, and Wofi.
-- Optional Neovim 0.12 or newer and Git. On first launch, Neovim downloads plugins through lazy.nvim.
-- Fastfetch 2.68 or newer (`sudo dnf install fastfetch` on Fedora). The wrapper uses the packaged `/usr/bin/fastfetch` or an existing local binary at `~/.local/libexec/fastfetch`. Its generated config is `~/.config/fastfetch/config.jsonc`; use `fastfetch -c another-config.jsonc` for manual overrides.
-- Python 3.10+, PyGObject, Pycairo, Pillow; GTK 3/4; `gtk-layer-shell` and **`gtk4-layer-shell`**, including their GObject introspection typelibs.
-- [`swww` and `swww-daemon`](https://github.com/LGFae/swww) for animation. `swaybg` is supported as a fallback without transition effects.
-- NetworkManager (`nmcli`), BlueZ (`bluetoothctl`), PipeWire/WirePlumber (`wpctl`), `brightnessctl`, `playerctl`, `pactl` (audio panels), `notify-send`.
-- `grim`, `slurp`, and `wl-clipboard` for screenshots.
-- `xdg-desktop-portal`, the Hyprland portal, GTK portal, and `busctl`.
-- Noto Sans, JetBrainsMono Nerd Font, Font Awesome 6 Free/Brands.
-- Nautilus, GNOME Calendar, and GNOME Control Center are used by the desktop menu; substitute your preferred applications if needed.
+<table>
+<tr>
+<td><img src="screenshots/waybar/glass.jpg" alt="Tinted Glass Waybar" width="480"><br><b>Tinted Glass</b></td>
+<td><img src="screenshots/waybar/islands.jpg" alt="Floating Islands Waybar" width="480"><br><b>Floating Islands</b></td>
+</tr>
+<tr>
+<td><img src="screenshots/waybar/minimal.jpg" alt="Minimal Waybar" width="480"><br><b>Minimal</b></td>
+<td><img src="screenshots/waybar/rail.jpg" alt="Accent Rail Waybar" width="480"><br><b>Accent Rail</b></td>
+</tr>
+</table>
 
-No compiled binaries or user-local shared libraries are committed. `install-fedora.sh` installs `gtk4-layer-shell` system-wide on Fedora. The picker also supports an existing library and typelibs under `~/.local/lib/desktop-layer-shell`.
+## Pickers and Neovim
 
-## Install on Fedora
+**Super+Ctrl+T** opens the theme picker. **Super+W** opens wallpapers for the current theme; **Super+Shift+W** browses the full wallpaper library, including images added under `~/.local/share/wallpapers`.
 
-From a fresh Fedora install, run these commands as your normal user. The helper uses `sudo` for DNF, then installs the dotfiles and selected theme with backups for existing files.
+<table>
+<tr>
+<td><img src="screenshots/theme-picker.jpg" alt="Theme coverflow picker" width="480"><br><b>Theme picker</b></td>
+<td><img src="screenshots/wallpaper-picker.jpg" alt="Wallpaper coverflow picker" width="480"><br><b>Wallpaper library</b></td>
+</tr>
+</table>
+
+Neovim uses the active desktop theme colors.
+
+![Neovim with the Dots README open](screenshots/neovim.jpg)
+
+## Install
+
+On Fedora, clone the repository and run the installer. It installs the desktop packages and dotfiles, and backs up files it replaces.
 
 ```sh
 git clone https://github.com/ilyas-bkgo/Dots.git
 cd Dots
-./install-fedora.sh --theme underwater
+./install-fedora.sh --theme one-piece
 ```
 
-The installer includes twelve themes. All twelve themes are ready to select during install or later with **Super+Ctrl+T**. Cycle Waybar styles with **Super+Ctrl+B**. Choose another initial theme by passing its name, for example `./install-fedora.sh --theme everforest`.
+Choose any theme by name: `black-arch`, `black-clover`, `cyberpunk`, `everforest`, `forest-night`, `gachiakuta`, `gruvbox`, `jojo`, `last-call`, `lawson-night`, `one-piece`, or `underwater`.
 
-To install only the dotfiles on a system that already has the dependencies, use `python3 install.py --theme underwater`; preview paths first with `python3 install.py --dry-run`.
+If the required packages are already installed, use `python3 install.py --theme one-piece`. To preview where files would go, add `--dry-run`. Existing files are saved under `~/.local/state/dots-backups/`.
 
-The installer copies files, creates theme links, and renders `@HOME@` placeholders for the destination account. It saves overwritten files under `~/.local/state/dots-backups/<timestamp>-<pid>/`. It does not install packages, start applications, change the current session, or run the application theme updater. On a disposable destination you can test with `python3 install.py --home /tmp/dots-preview`.
-
-The default configuration starts Waybar and restores the selected theme at login. It uses preferred display resolutions and automatic scaling; change the monitor rule only if you want a custom mode or scale. Log out and choose the Hyprland session to use it. Press **Super+K** for the full keybinding guide. Keep only one Waybar startup entry.
-
-The application theme updater writes palettes to supported installed apps (including browser/editor integrations) and may restart Helium to reload its theme. Read `bin/apply-theme-apps.py` before enabling this on a different machine.
-
-## Shortcuts
+## Useful shortcuts
 
 | Shortcut | Action |
 | --- | --- |
-| Super+W | Active-theme wallpaper picker |
-| Super+Shift+W | All-theme wallpaper library |
-| Super+Ctrl+B | Cycle Waybar styles |
+| Super+W | Current theme wallpapers |
+| Super+Shift+W | Full wallpaper library |
 | Super+Ctrl+T | Theme picker |
-| Super+P / Super+Shift+P | Centered floating / pseudo tiling |
+| Super+Ctrl+B | Cycle Waybar style |
 | Super+L | Lock screen |
-| Super+Return | Kitty |
+| Super+Return | Open Kitty |
 | Super+Space | Application launcher |
-| Super+K | Keybinding reference |
-| Print / Shift+Print | Full-screen / area screenshot |
+| Super+K | Show keybinding guide |
+| Print / Shift+Print | Full-screen / selected-area screenshot |
 
-Theme changes apply to Hyprland, Waybar, lockscreen, Kitty, GTK, Wofi, and supported application palettes. Personal machine-specific recording and launcher shortcuts are omitted so the config works for a new account.
+## Notes
 
-## Repository layout
+- This setup uses Hyprland's Lua configuration API. It was prepared for Fedora, with US and French AZERTY keyboard layouts; adjust `config/hypr/hyprland.lua` for your system.
+- The Waybar includes network, audio, Bluetooth, display, power, OBS, and taskbar controls.
+- Neovim and Fastfetch are optional. Neovim installs its plugins the first time it starts.
+- Wallpaper credits and source links are included with collections where available. Third-party artwork remains the property of its creators.
 
-`config/` contains configuration templates; `bin/` contains executable helpers; `wallpapers/` contains image collections; `theme-wallpapers.json` selects the main image for each theme. Runtime files, backups, caches, browser profiles, and credentials are excluded.
-
-Wallpaper credits and links are kept alongside collections where available. Artwork belongs to its respective creators; source metadata is incomplete for manually downloaded images. No blanket license is granted for third-party artwork.
-
-## Prepare a later update
-
-These files are copies: edits in `~/.config` do not automatically change the repository. Copy intended changes back, replace account-specific paths with `@HOME@`, and check the diff before committing.
+Configuration templates are in `config/`, helper scripts are in `bin/`, and bundled wallpapers are in `wallpapers/`.
