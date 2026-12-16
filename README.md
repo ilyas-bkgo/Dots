@@ -59,7 +59,7 @@ Cycle layouts with **Super+Ctrl+B**. The style selection is kept when you change
 
 Neovim with a Python file open in the IDMS project.
 
-![Neovim showing a Python file, project browser, and teal theme](screenshots/neovim.jpg)
+![Neovim showing a Python file, project browser, and teal theme](screenshots/neovim-idms.jpg)
 
 ## Install
 
