@@ -57,9 +57,9 @@ Cycle layouts with **Super+Ctrl+B**. The style selection is kept when you change
 </tr>
 </table>
 
-Neovim uses the active desktop theme colors.
+Neovim with a Python file open in the IDMS project.
 
-![Neovim with the Dots README open](screenshots/neovim.jpg)
+![Neovim showing a Python file, project browser, and teal theme](screenshots/neovim.jpg)
 
 ## Install
 
