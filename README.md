@@ -93,7 +93,7 @@ If the required packages are already installed, use `python3 install.py --theme 
 
 - This setup uses Hyprland's Lua configuration API. It was prepared for Fedora, with US and French AZERTY keyboard layouts; adjust `config/hypr/hyprland.lua` for your system.
 - The Waybar includes network, audio, Bluetooth, display, power, OBS, and taskbar controls.
-- Neovim and Fastfetch are optional. Neovim installs its plugins the first time it starts.
+- Neovim and Fastfetch are optional. Neovim installs its plugins the first time it starts. Java support uses Eclipse JDTLS and JDK 25 or newer. The Fedora installer installs the JDK and Maven, then downloads a checksum-verified JDTLS milestone. On an existing Fedora setup, run `sudo dnf install java-25-openjdk-devel maven curl`, then `bash bin/install-jdtls.sh`. Maven and Gradle project wrappers are detected automatically.
 - Wallpaper credits and source links are included with collections where available. Third-party artwork remains the property of its creators.
 
 Configuration templates are in `config/`, helper scripts are in `bin/`, and bundled wallpapers are in `wallpapers/`.

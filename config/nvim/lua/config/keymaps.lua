@@ -23,7 +23,7 @@ map("n", "<leader>rf", function()
   local file = vim.fn.expand("%:p")
   local ft = vim.bo.filetype
   local runners = {
-    python = "python3", javascript = "node", typescript = "npx tsx",
+    python = "python3", java = "java", javascript = "node", typescript = "npx tsx",
     sh = "bash", lua = "lua", go = "go run", rust = "cargo run",
   }
   if file == "" or runners[ft] == nil then

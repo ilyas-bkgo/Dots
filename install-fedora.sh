@@ -38,6 +38,7 @@ esac
 
 sudo dnf install -y \
     hyprland hyprlock waybar kitty wofi \
+    java-25-openjdk-devel maven curl \
     gtk-layer-shell gtk4-layer-shell \
     python3 python3-gobject python3-cairo python3-pillow \
     swaybg grim slurp wl-clipboard \
@@ -46,7 +47,9 @@ sudo dnf install -y \
     fastfetch nautilus gnome-calendar gnome-control-center \
     jetbrains-mono-fonts google-noto-sans-fonts fontawesome-fonts-all
 
-python3 "$(dirname -- "$0")/install.py" --theme "$initial_theme"
+repo_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+"$repo_dir/bin/install-jdtls.sh"
+python3 "$repo_dir/install.py" --theme "$initial_theme"
 cat <<'MESSAGE'
 Dotfiles installed with preferred resolution and automatic monitor scaling. Adjust keyboard settings
 in ~/.config/hypr/hyprland.lua if needed, then choose Hyprland at the login screen.

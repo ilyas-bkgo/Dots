@@ -1,7 +1,8 @@
 return {
   { "nvim-treesitter/nvim-treesitter", build = ":TSUpdate", lazy = false, config = function()
-    local parsers = { "bash", "c", "cpp", "css", "html", "javascript", "json", "lua", "markdown", "markdown_inline", "python", "query", "regex", "toml", "tsx", "typescript", "vim", "vimdoc", "yaml" }
+    local parsers = { "bash", "c", "cpp", "css", "html", "java", "javascript", "json", "lua", "markdown", "markdown_inline", "python", "query", "regex", "toml", "tsx", "typescript", "vim", "vimdoc", "yaml" }
     require("nvim-treesitter").setup({})
+    require("nvim-treesitter").install({ "java" })
     vim.api.nvim_create_autocmd("FileType", {
       pattern = parsers,
       callback = function(args)
@@ -26,10 +27,11 @@ return {
       end
     end
   end },
+  { "mfussenegger/nvim-jdtls", ft = "java" },
   { "williamboman/mason.nvim", cmd = { "Mason", "MasonInstall", "MasonUpdate" }, opts = {} },
   { "williamboman/mason-lspconfig.nvim", dependencies = { "williamboman/mason.nvim", "neovim/nvim-lspconfig" }, opts = {
     ensure_installed = {},
-    automatic_enable = true,
+    automatic_enable = { exclude = { "jdtls" } },
   } },
   { "stevearc/conform.nvim", event = { "BufWritePre" }, cmd = { "ConformInfo" }, opts = {
     format_on_save = function(bufnr)
